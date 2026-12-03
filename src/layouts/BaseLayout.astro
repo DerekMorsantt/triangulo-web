@@ -35,6 +35,7 @@ const orgSchema = {
   description: site.description,
   email: contact.email,
   telephone: `+502 ${contact.pbx}`,
+  openingHours: contact.openingHours,
   areaServed: { '@type': 'Country', name: 'Guatemala' },
   address: { '@type': 'PostalAddress', addressLocality: contact.city, addressRegion: 'Guatemala', addressCountry: contact.country, ...(contact.address ? { streetAddress: contact.address } : {}) },
   sameAs: social.map((s) => s.href).filter(Boolean),

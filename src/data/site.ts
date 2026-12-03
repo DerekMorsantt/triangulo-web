@@ -73,6 +73,10 @@ export const contact = {
   whatsappHref: 'https://wa.me/50255147814',
   whatsappMessage: 'Hola, me gustaría recibir información sobre sus servicios de reclutamiento.',
   email: 'reclutamiento@triangulo.com.gt',
+  /** Horario de atención (se muestra en contacto y footer) */
+  hours: 'Lunes a viernes, de 8:00 a. m. a 5:00 p. m.',
+  /** Mismo horario en formato para Google (schema.org) */
+  openingHours: 'Mo-Fr 08:00-17:00',
   website: 'www.triangulo.com.gt',
   /** Dirección tomada del sitio anterior */
   address: 'Calzada Roosevelt, Zona 2 de Mixco, C.C. Molino Las Flores, oficina 114, segundo nivel',

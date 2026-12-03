@@ -70,6 +70,7 @@ const year = new Date().getFullYear();
         <li><a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 hover:text-white"><Icon name="message-circle" size={16} class="text-gold" />WhatsApp {contact.whatsapp}</a></li>
         <li><a href={`mailto:${contact.email}`} class="inline-flex items-center gap-3 break-all hover:text-white"><Icon name="mail" size={16} class="shrink-0 text-gold" />{contact.email}</a></li>
         <li><a href={contact.mapsHref} target="_blank" rel="noopener noreferrer" class="inline-flex items-start gap-3 hover:text-white"><Icon name="map-pin" size={16} class="mt-1 shrink-0 text-gold" />{contact.address}</a></li>
+        <li class="inline-flex items-start gap-3"><Icon name="clock" size={16} class="mt-1 shrink-0 text-gold" />{contact.hours}</li>
       </ul>
     </div>
   </div>
