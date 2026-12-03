@@ -1,0 +1,83 @@
+---
+/**
+ * Google Analytics 4 + Meta Pixel con gestión de consentimiento.
+ * - Solo se cargan si existen PUBLIC_GA4_ID / PUBLIC_META_PIXEL_ID.
+ * - No se carga ningún script de medición hasta que la persona acepta.
+ * - La elección se guarda en localStorage ('triangulo-consent').
+ */
+const ga4 = import.meta.env.PUBLIC_GA4_ID ?? '';
+const pixel = import.meta.env.PUBLIC_META_PIXEL_ID ?? '';
+const enabled = Boolean(ga4 || pixel);
+---
+
+{
+  enabled && (
+    <>
+      <div
+        id="consent-banner"
+        data-ga4={ga4}
+        data-pixel={pixel}
+        hidden
+        role="region"
+        aria-label="Preferencias de cookies"
+        class="fixed inset-x-4 bottom-4 z-50 max-w-xl rounded-[var(--radius-brand)] border border-line bg-white p-5 text-sm text-navy shadow-[0_12px_40px_-12px_rgba(11,32,53,0.35)] sm:left-6 sm:right-auto"
+      >
+        <p class="leading-relaxed">
+          Usamos cookies de medición para mejorar el sitio. Puedes aceptarlas o rechazarlas.{' '}
+          <a href="/politica-de-privacidad" class="font-semibold underline">Más información</a>
+        </p>
+        <div class="mt-4 flex gap-3">
+          <button type="button" data-consent="granted" class="min-h-11 rounded-[var(--radius-brand)] bg-navy px-5 font-bold text-white">Aceptar</button>
+          <button type="button" data-consent="denied" class="min-h-11 rounded-[var(--radius-brand)] border border-navy/25 px-5 font-bold">Rechazar</button>
+        </div>
+      </div>
+      <script>
+        const KEY = 'triangulo-consent';
+        const banner = document.getElementById('consent-banner');
+        const ga4 = banner?.dataset.ga4 ?? '';
+        const pixel = banner?.dataset.pixel ?? '';
+
+        function load(src: string) {
+          const s = document.createElement('script');
+          s.async = true;
+          s.src = src;
+          document.head.appendChild(s);
+        }
+        function startTracking() {
+          const w = window as any;
+          if (ga4) {
+            w.dataLayer = w.dataLayer || [];
+            w.gtag = function () { w.dataLayer.push(arguments); };
+            w.gtag('js', new Date());
+            w.gtag('config', ga4, { anonymize_ip: true });
+            load(`https://www.googletagmanager.com/gtag/js?id=${ga4}`);
+          }
+          if (pixel) {
+            const f = (w.fbq = function (...args: unknown[]) {
+              f.callMethod ? f.callMethod(...args) : f.queue.push(args);
+            } as any);
+            f.queue = []; f.loaded = true; f.version = '2.0';
+            w._fbq = f;
+            load('https://connect.facebook.net/en_US/fbevents.js');
+            w.fbq('init', pixel);
+            w.fbq('track', 'PageView');
+          }
+        }
+
+        let saved: string | null = null;
+        try { saved = localStorage.getItem(KEY); } catch {}
+        if (saved === 'granted') startTracking();
+        else if (!saved && banner) banner.hidden = false;
+
+        banner?.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((btn) =>
+          btn.addEventListener('click', () => {
+            const value = btn.dataset.consent!;
+            try { localStorage.setItem(KEY, value); } catch {}
+            banner.hidden = true;
+            if (value === 'granted') startTracking();
+          }),
+        );
+      </script>
+    </>
+  )
+}

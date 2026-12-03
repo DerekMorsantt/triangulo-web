@@ -1,0 +1,44 @@
+---
+import { clients, site } from '../../data/site';
+const show = clients.length > 0 || site.showPlaceholders;
+
+/** Equilibrio óptico: los logos anchos se muestran más bajos y los compactos más altos. */
+const displayHeight = (w: number, h: number) => Math.round(Math.min(52, 92 / Math.sqrt(w / h)));
+---
+
+{
+  show && (
+    <section class="border-b border-line bg-white py-16 sm:py-20" aria-labelledby="clients-title">
+      <div class="container-brand">
+        <h2 id="clients-title" class="text-center text-xs font-bold tracking-[0.22em] text-muted uppercase" data-reveal>
+          Empresas que confían en nosotros
+        </h2>
+        <ul class="mt-10 grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-3" data-reveal>
+          {clients.length > 0
+            ? clients.map((c) => (
+                <li class="flex h-28 items-center justify-center bg-white px-6 sm:h-32">
+                  <img
+                    src={c.logo}
+                    alt={c.name}
+                    width={c.width}
+                    height={c.height}
+                    loading="lazy"
+                    decoding="async"
+                    style={`height:${displayHeight(c.width, c.height)}px`}
+                    class="w-auto max-w-[80%] object-contain transition duration-300 lg:opacity-75 lg:grayscale lg:hover:opacity-100 lg:hover:grayscale-0"
+                  />
+                </li>
+              ))
+            : Array.from({ length: 6 }).map(() => (
+                <li data-placeholder="cliente" class="flex h-28 items-center justify-center bg-white p-6">
+                  <span class="placeholder-tag border-navy/25 text-navy/45">Logo cliente</span>
+                </li>
+              ))}
+        </ul>
+        {clients.length === 0 && (
+          <p class="mt-4 text-center text-xs text-muted">Espacio preparado: se publicarán solo logotipos con autorización del cliente.</p>
+        )}
+      </div>
+    </section>
+  )
+}

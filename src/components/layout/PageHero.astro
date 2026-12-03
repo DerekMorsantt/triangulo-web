@@ -1,0 +1,31 @@
+---
+/**
+ * Encabezado de páginas internas.
+ * Todas las páginas comparten la misma altura mínima, así el contorno del
+ * isotipo se ve completo y en la misma posición en todo el sitio.
+ */
+import GeoAccent from '../ui/GeoAccent.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  text?: string;
+}
+const { eyebrow, title, text } = Astro.props;
+---
+
+<section class="relative isolate flex min-h-[30rem] flex-col overflow-hidden bg-navy pt-[4.5rem] text-white sm:min-h-[34rem] lg:min-h-[40rem]">
+  <!-- Contorno del isotipo: su tamaño depende de la altura del encabezado, nunca se recorta en escritorio -->
+  <div class="pointer-events-none absolute inset-x-0 top-[4.5rem] bottom-0 -z-10 flex items-center justify-end" aria-hidden="true">
+    <GeoAccent
+      variant="hero"
+      class="mr-[-7rem] h-[20rem] w-auto opacity-60 sm:mr-[-3rem] sm:h-[75%] sm:opacity-100 lg:mr-[max(2rem,calc((100vw_-_80rem)_/_2))] lg:h-[78%]"
+    />
+  </div>
+  <div class="container-brand flex flex-1 flex-col justify-center py-16 sm:py-20">
+    <p class="eyebrow text-gold">{eyebrow}</p>
+    <h1 class="h-display mt-6 max-w-3xl">{title}</h1>
+    {text && <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted-inverse">{text}</p>}
+    <slot />
+  </div>
+</section>

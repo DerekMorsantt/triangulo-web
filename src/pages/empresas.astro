@@ -1,0 +1,222 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import Clients from '../components/home/Clients.astro';
+import Contact from '../components/home/Contact.astro';
+import { contact, guaranteeNote, profileAreas, companySizes, quoteCta, yearsActive, site } from '../data/site';
+import type { IconName } from '../lib/icons';
+
+/* ---------- Contenido propio de la página (editable aquí) ---------- */
+
+const reasons: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'handshake', title: 'Sin solicitud de anticipo', text: 'Iniciamos tu proceso de reclutamiento sin pagos por adelantado.' },
+  { icon: 'shield-check', title: 'Garantía de 30 días*', text: 'Si la contratación no funciona dentro del periodo de garantía, te respaldamos según las condiciones del servicio.' },
+  { icon: 'clipboard-check', title: 'Resultados de pruebas al instante', text: 'Somos proveedores de pruebas como Cleaver, IPV e IntegrityX: recibes los resultados en cuanto el candidato termina.' },
+  { icon: 'users', title: 'Un solo aliado', text: 'Reclutamiento, pruebas psicométricas, polígrafo, estudios socioeconómicos y confiabilidad en un mismo lugar.' },
+];
+
+const needs: { icon: IconName; need: string; answer: string; href: string; cta: string }[] = [
+  {
+    icon: 'target',
+    need: 'Necesito cubrir un puesto clave o gerencial',
+    answer: 'Reclutamiento ejecutivo y headhunting para llegar a perfiles estratégicos, incluso a quienes no están buscando empleo.',
+    href: '/servicios/reclutamiento',
+    cta: 'Reclutamiento y selección',
+  },
+  {
+    icon: 'users',
+    need: 'Necesito contratar a muchas personas',
+    answer: 'Reclutamiento masivo para aperturas, temporadas o expansión operativa, con filtros que mantienen la calidad.',
+    href: '/servicios/reclutamiento',
+    cta: 'Reclutamiento masivo',
+  },
+  {
+    icon: 'brain',
+    need: 'Ya tengo candidatos y quiero evaluarlos',
+    answer: 'Te enviamos pruebas psicométricas como Cleaver e IPV y recibes los resultados en cuanto cada candidato las resuelve.',
+    href: '/servicios/pruebas-psicometricas',
+    cta: 'Pruebas psicométricas',
+  },
+  {
+    icon: 'lock',
+    need: 'Es un puesto de confianza',
+    answer: 'Polígrafo, estudio socioeconómico y pruebas de integridad como IntegrityX para contratar con seguridad.',
+    href: '/servicios/pruebas-de-confiabilidad',
+    cta: 'Pruebas de confiabilidad',
+  },
+];
+
+const steps = [
+  { title: 'Nos cuentas qué necesitas', text: `Por WhatsApp, teléfono o el formulario. Entendemos el puesto y el perfil que buscas.` },
+  { title: 'Recibes una propuesta', text: 'Te enviamos una propuesta comercial a la medida del servicio que necesitas.' },
+  { title: 'Iniciamos sin anticipo', text: 'Comenzamos la búsqueda y la evaluación de candidatos de inmediato.' },
+  { title: 'Conoces a los finalistas', text: 'Te presentamos candidatos evaluados, con información clara para decidir.' },
+  { title: 'Contratas con respaldo', text: 'Acompañamos la incorporación y te respaldamos con la garantía de 30 días.' },
+];
+
+const faqs = [
+  { q: '¿Cobran anticipo por el reclutamiento?', a: 'No. El servicio de reclutamiento no requiere anticipo.' },
+  { q: '¿Qué garantía ofrecen?', a: 'El reclutamiento incluye una garantía de 30 días, sujeta a las condiciones del servicio. Te las explicamos en detalle en la propuesta comercial.' },
+  { q: '¿Pueden evaluar candidatos que yo ya tengo?', a: 'Sí. Puedes contratar solo las evaluaciones: pruebas psicométricas, de confiabilidad, polígrafo o estudios socioeconómicos.' },
+  { q: '¿Cuándo recibo los resultados de las pruebas?', a: 'Somos proveedores de las pruebas: te enviamos los resultados en cuanto el candidato las resuelve.' },
+  { q: '¿Para qué tipo de puestos reclutan?', a: `Perfiles ${profileAreas.map((p) => p.toLowerCase()).join(', ')}, para pequeñas, medianas y grandes empresas.` },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<BaseLayout
+  title="Reclutamiento de personal para empresas en Guatemala"
+  description="Reclutamiento y evaluación de personal para empresas en Guatemala: sin anticipo, garantía de 30 días y resultados de pruebas en cuanto el candidato termina."
+  schema={faqSchema}
+>
+  <PageHero
+    eyebrow="Para empresas"
+    title="Contrata al talento correcto sin desgastar a tu equipo."
+    text={`Desde ${site.foundedYear} ayudamos a empresas guatemaltecas a reclutar y evaluar personal con un método claro, sin anticipo y con garantía.`}
+  >
+    <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+      <Button href={quoteCta.href} variant="gold" icon="arrow-right">Solicitar propuesta comercial</Button>
+      <Button href={contact.whatsappHref} variant="outline-light" external>Hablar con un especialista</Button>
+    </div>
+  </PageHero>
+
+  <!-- Por qué Triángulo -->
+  <section class="section bg-white" aria-labelledby="why-title">
+    <div class="container-brand">
+      <div class="max-w-3xl" data-reveal>
+        <p class="eyebrow text-navy">Por qué Triángulo</p>
+        <h2 id="why-title" class="h-section mt-6">
+          Menos riesgo en cada <span class="underline decoration-gold decoration-[3px] underline-offset-[10px]">contratación.</span>
+        </h2>
+      </div>
+      <ul class="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          reasons.map((r) => (
+            <li class="group" data-reveal>
+              <span class="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-brand)] bg-navy text-gold transition-transform duration-300 group-hover:scale-110">
+                <Icon name={r.icon} size={22} />
+              </span>
+              <h3 class="mt-6 text-lg font-extrabold">{r.title}</h3>
+              <p class="mt-2 leading-relaxed text-muted">{r.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-10 text-sm text-muted">{guaranteeNote}</p>
+    </div>
+  </section>
+
+  <!-- ¿Qué necesitas? -->
+  <section class="section bg-mist" aria-labelledby="needs-title">
+    <div class="container-brand">
+      <div class="max-w-3xl" data-reveal>
+        <p class="eyebrow text-navy">Soluciones a tu medida</p>
+        <h2 id="needs-title" class="h-section mt-6">¿Qué necesita tu empresa hoy?</h2>
+      </div>
+      <ul class="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-brand)] bg-line md:grid-cols-2">
+        {
+          needs.map((n) => (
+            <li class="bg-white" data-reveal>
+              <a href={n.href} class="group flex h-full flex-col p-8 transition-colors hover:bg-white/60 sm:p-10">
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-navy/15 text-navy transition-transform duration-300 group-hover:scale-110">
+                  <Icon name={n.icon} size={20} />
+                </span>
+                <h3 class="mt-6 text-xl font-extrabold tracking-tight">“{n.need}”</h3>
+                <p class="mt-3 flex-1 leading-relaxed text-muted">{n.answer}</p>
+                <span class="mt-6 inline-flex items-center gap-2 font-bold text-navy underline decoration-gold decoration-2 underline-offset-8">
+                  {n.cta}
+                  <Icon name="arrow-right" size={18} class="transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Cómo trabajamos contigo -->
+  <section class="section relative isolate overflow-hidden bg-navy text-white" aria-labelledby="steps-title">
+    <div class="container-brand grid gap-12 lg:grid-cols-12 lg:gap-20">
+      <div class="lg:col-span-4" data-reveal>
+        <p class="eyebrow text-gold">Así trabajamos contigo</p>
+        <h2 id="steps-title" class="h-section mt-6">
+          De tu solicitud a la <span class="text-gold">contratación.</span>
+        </h2>
+        <p class="mt-6 leading-relaxed text-muted-inverse">
+          {yearsActive} años acompañando a empresas en Guatemala con un proceso simple y transparente.
+        </p>
+      </div>
+      <ol class="border-t border-white/15 lg:col-span-8">
+        {
+          steps.map((s, i) => (
+            <li class="grid grid-cols-[3rem_1fr] gap-4 border-b border-white/15 py-6 sm:grid-cols-[4rem_1fr]" data-reveal>
+              <span class="text-2xl font-extrabold text-gold tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="text-lg font-extrabold">{s.title}</h3>
+                <p class="mt-1.5 leading-relaxed text-muted-inverse">{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Perfiles -->
+  <section class="section bg-white" aria-labelledby="profiles-title">
+    <div class="container-brand grid gap-12 lg:grid-cols-12 lg:gap-20">
+      <div class="lg:col-span-5" data-reveal>
+        <p class="eyebrow text-navy">Perfiles que reclutamos</p>
+        <h2 id="profiles-title" class="h-section mt-6">Talento para cada área de tu empresa.</h2>
+        <p class="mt-6 text-lg leading-relaxed text-muted">{companySizes}</p>
+      </div>
+      <ul class="grid grid-cols-2 gap-x-8 self-center sm:grid-cols-3 lg:col-span-7" data-reveal>
+        {
+          profileAreas.map((area) => (
+            <li class="flex items-center gap-3 border-b border-line py-4 font-semibold">
+              <span class="h-1.5 w-1.5 rotate-45 bg-gold" aria-hidden="true" />
+              {area}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Clients />
+
+  <!-- Preguntas frecuentes -->
+  <section class="section bg-white" aria-labelledby="faq-title">
+    <div class="container-brand grid gap-12 lg:grid-cols-12 lg:gap-20">
+      <div class="lg:col-span-4" data-reveal>
+        <p class="eyebrow text-navy">Preguntas frecuentes</p>
+        <h2 id="faq-title" class="h-section mt-6">Lo que suelen preguntarnos.</h2>
+      </div>
+      <div class="border-t border-line lg:col-span-8">
+        {
+          faqs.map((f) => (
+            <details class="group border-b border-line" data-reveal>
+              <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-bold [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-navy/20 transition-transform duration-300 group-open:rotate-45">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                </span>
+              </summary>
+              <p class="max-w-2xl pb-6 leading-relaxed text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <Contact />
+</BaseLayout>

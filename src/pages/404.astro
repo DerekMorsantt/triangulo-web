@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Button from '../components/ui/Button.astro';
+---
+
+<BaseLayout title="Página no encontrada" description="La página que buscas no existe." noindex>
+  <PageHero eyebrow="Error 404" title="No encontramos esta página." text="Es posible que la dirección haya cambiado con el nuevo sitio.">
+    <div class="mt-10 flex flex-col gap-4 sm:flex-row">
+      <Button href="/" variant="gold" icon="arrow-right">Ir al inicio</Button>
+      <Button href="/contacto" variant="outline-light">Contactarnos</Button>
+    </div>
+  </PageHero>
+</BaseLayout>

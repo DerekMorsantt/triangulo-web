@@ -1,0 +1,49 @@
+---
+import { photos, profileAreas, companySizes } from '../../data/site';
+import Photo from '../ui/Photo.astro';
+import Button from '../ui/Button.astro';
+import GeoAccent from '../ui/GeoAccent.astro';
+---
+
+<section class="section bg-white" aria-labelledby="about-title">
+  <div class="container-brand grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
+    <div class="relative lg:col-span-5" data-reveal>
+      <div class="aspect-[4/5] overflow-hidden rounded-[var(--radius-brand)]">
+        <Photo src={photos.about.src} alt={photos.about.alt} art="about" />
+      </div>
+      <GeoAccent variant="corner" class="absolute -right-5 -bottom-5 h-24 w-24 text-navy/15 sm:-right-8 sm:-bottom-8" />
+    </div>
+
+    <div class="lg:col-span-7">
+      <p class="eyebrow text-navy" data-reveal>Sobre nosotros</p>
+      <h2 id="about-title" class="h-section mt-6" data-reveal>
+        El talento correcto <span class="underline decoration-gold decoration-[3px] underline-offset-[10px]">transforma empresas.</span>
+      </h2>
+      <p class="mt-7 max-w-2xl text-lg leading-relaxed text-muted" data-reveal>
+        Somos una agencia guatemalteca especializada en reclutamiento y selección de personal. Conectamos organizaciones con profesionales que se adaptan a sus necesidades, cultura y objetivos empresariales.
+      </p>
+      <p class="mt-4 max-w-2xl leading-relaxed text-muted" data-reveal>
+        Impulsamos empresas a través del talento humano, con procesos que van desde el reclutamiento ejecutivo y el headhunting hasta el reclutamiento masivo.
+      </p>
+
+      <div class="mt-10" data-reveal>
+        <p class="text-sm font-bold tracking-[0.14em] text-navy uppercase">Experiencia en perfiles</p>
+        <ul class="mt-5 grid grid-cols-2 gap-x-8 sm:grid-cols-3">
+          {
+            profileAreas.map((area) => (
+              <li class="flex items-center gap-3 border-b border-line py-3.5 font-semibold text-navy">
+                <span class="h-1.5 w-1.5 rotate-45 bg-gold" aria-hidden="true" />
+                {area}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-5 text-sm font-medium text-muted">{companySizes}</p>
+      </div>
+
+      <div class="mt-10" data-reveal>
+        <Button href="/nosotros" variant="link-dark" icon="arrow-right">Conoce más sobre nosotros</Button>
+      </div>
+    </div>
+  </div>
+</section>

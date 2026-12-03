@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Button from '../components/ui/Button.astro';
+import Jobs from '../components/home/Jobs.astro';
+import { hirex } from '../data/site';
+---
+
+<BaseLayout
+  title="Ofertas de empleo en Guatemala — vacantes disponibles"
+  description="Explora las ofertas de empleo en Guatemala publicadas por Triángulo Agencia de Reclutamiento y postula a través de nuestro portal."
+>
+  <PageHero eyebrow="Vacantes" title="Tu próxima oportunidad está más cerca." text="Todas nuestras vacantes se publican y gestionan en nuestro portal de empleos.">
+    <div class="mt-10">
+      <Button href={hirex.jobsUrl} variant="gold" icon="arrow-up-right" external>Ver vacantes disponibles</Button>
+    </div>
+  </PageHero>
+  <Jobs />
+</BaseLayout>

@@ -1,0 +1,21 @@
+# Redirecciones 301 desde las URL del sitio WordPress anterior.
+# TODO: completar con las URL reales del sitio actual antes de publicar
+# (exportarlas desde Google Search Console → Páginas, o desde el sitemap de WordPress).
+# Formato:  /url-anterior  /url-nueva  301
+#
+# Ejemplos (verificar que existan antes de activarlos):
+# /quienes-somos              /nosotros                          301
+# /servicios/reclutamiento-y-seleccion  /servicios/reclutamiento   301
+# /bolsa-de-empleo            /vacantes                          301
+
+# Página duplicada del tema de WordPress (enlazada en el logo del footer anterior)
+/home-4          /                                  301
+/home-4/         /                                  301
+
+# Sección eliminada
+/talleres        /                                  301
+
+# Rutas típicas de WordPress que ya no existen
+/wp-admin/*      /   301
+/wp-login.php    /   301
+/feed            /   301

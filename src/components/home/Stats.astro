@@ -1,0 +1,92 @@
+---
+import { stats, statsHeading, site } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+
+// Solo se muestran cifras reales. En revisión, las pendientes aparecen marcadas.
+const visible = stats.filter((s) => s.value !== null || site.showPlaceholders);
+// Separa "1,000+" en número (para el conteo animado), prefijo y sufijo
+const parse = (v: string) => {
+  const m = v.match(/^([^\d]*)([\d,.]+)(.*)$/);
+  return m ? { prefix: m[1], num: Number(m[2].replace(/,/g, '')), suffix: m[3] } : null;
+};
+const items = visible.map((s) => ({ ...s, p: s.value ? parse(s.value) : null }));
+const four = items.length === 4;
+const cols = four ? 'grid-cols-2 lg:grid-cols-4' : items.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2';
+// Bordes entre celdas según la cuadrícula
+const cellBorder = (i: number) =>
+  four
+    ? `${i % 2 === 1 ? 'border-l border-line pl-5 sm:pl-8' : 'pr-4'} ${i >= 2 ? 'border-t border-line lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l lg:pl-8' : ''} ${i > 0 ? 'lg:pl-8' : ''}`
+    : i > 0
+      ? 'border-t border-line sm:border-t-0 sm:border-l sm:pl-8 lg:pl-10'
+      : '';
+---
+
+{
+  items.length > 0 && (
+    <section aria-labelledby="stats-title" class="border-b border-line bg-white pt-12 sm:pt-14">
+      <div class="container-brand">
+        <h2 id="stats-title" class="eyebrow text-navy" data-reveal>{statsHeading}</h2>
+        <dl class={`mt-4 grid ${cols}`}>
+          {items.map((s, i) => (
+            <div class={`flex flex-col gap-2 py-8 sm:py-10 ${cellBorder(i)}`} data-reveal>
+              <dt class="order-2 max-w-[16rem] text-sm leading-snug font-medium text-muted">{s.label}</dt>
+              <dd class="order-1 text-4xl font-extrabold tracking-tight text-navy sm:text-5xl">
+                <span class="mb-5 flex h-11 w-11 items-center justify-center rounded-[var(--radius-brand)] bg-navy text-gold" aria-hidden="true">
+                  <Icon name={s.icon} size={20} />
+                </span>
+                {s.p ? (
+                  <span class="tabular-nums" data-count={s.p.num} data-prefix={s.p.prefix} data-suffix={s.p.suffix}>
+                    {s.value}
+                  </span>
+                ) : s.value ? (
+                  s.value
+                ) : (
+                  <span data-placeholder="cifra" class="placeholder-tag border-navy/30 text-navy/60">
+                    Cifra por verificar
+                  </span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  // Conteo animado de 0 a la cifra real al entrar en pantalla.
+  // El HTML ya trae la cifra final (SEO y navegadores sin JavaScript).
+  const els = document.querySelectorAll<HTMLElement>('[data-count]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && els.length) {
+    const fmt = (n: number) => n.toLocaleString('en-US');
+    const run = (el: HTMLElement) => {
+      const target = Number(el.dataset.count);
+      const { prefix = '', suffix = '' } = el.dataset;
+      const duration = 1600;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = `${prefix}${fmt(Math.round(target * eased))}${suffix}`;
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            run(e.target as HTMLElement);
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.6 },
+    );
+    els.forEach((el) => {
+      el.textContent = `${el.dataset.prefix ?? ''}0${el.dataset.suffix ?? ''}`;
+      io.observe(el);
+    });
+  }
+</script>

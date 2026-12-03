@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from '../../lib/icons';
+
+type Variant = 'gold' | 'outline-light' | 'outline-dark' | 'navy' | 'link-light' | 'link-dark';
+
+interface Props {
+  href?: string;
+  variant?: Variant;
+  icon?: IconName;
+  type?: 'button' | 'submit';
+  external?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { href, variant = 'gold', icon, type = 'button', external = false, class: className = '', ...rest } = Astro.props;
+
+const base =
+  'group inline-flex items-center justify-center gap-2.5 text-[0.95rem] font-bold tracking-[0.01em] whitespace-nowrap transition-colors duration-300 ease-[var(--ease-brand)] min-h-12';
+const box = 'rounded-[var(--radius-brand)] px-6 py-3';
+const variants: Record<Variant, string> = {
+  gold: `${box} bg-gold text-navy hover:bg-gold-soft`,
+  navy: `${box} bg-navy text-white hover:bg-navy-deep`,
+  'outline-light': `${box} border border-white/35 text-white hover:border-gold hover:text-gold`,
+  'outline-dark': `${box} border border-navy/25 text-navy hover:border-navy hover:bg-navy hover:text-white`,
+  'link-light': 'text-white hover:text-gold',
+  'link-dark': 'text-navy underline decoration-gold decoration-2 underline-offset-8 hover:decoration-navy',
+};
+const classes = `${base} ${variants[variant]} ${className}`;
+const Tag = href ? 'a' : 'button';
+const linkProps = href
+  ? { href, ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }
+  : { type };
+---
+
+<Tag class={classes} {...linkProps} {...rest}>
+  <slot />
+  {
+    icon && (
+      <Icon name={icon} size={18} class="transition-transform duration-300 group-hover:translate-x-0.5" />
+    )
+  }
+  {external && <span class="sr-only">(se abre en una pestaña nueva)</span>}
+</Tag>
