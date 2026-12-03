@@ -1,5 +1,0 @@
-# Contacto para reportar vulnerabilidades de este sitio (RFC 9116)
-Contact: mailto:reclutamiento@triangulo.com.gt
-Expires: 2027-12-03T00:00:00.000Z
-Preferred-Languages: es, en
-Canonical: https://www.triangulo.com.gt/.well-known/security.txt
