@@ -22,7 +22,7 @@ includes:
   - title: Filtros y entrevistas
     text: Revisamos la experiencia de cada candidato y realizamos entrevistas por competencias.
   - title: Evaluaciones
-    text: Aplicamos pruebas psicométricas y, si el puesto lo requiere, estudios socioeconómicos, polígrafo o pruebas de confiabilidad.
+    text: Aplicamos pruebas psicométricas y, si el puesto lo requiere, estudios socioeconómicos o polígrafo.
   - title: Presentación de candidatos
     text: Te presentamos a los finalistas con un informe de cada uno para que decidas con confianza.
   - title: Contratación y seguimiento

@@ -18,7 +18,7 @@ export const site = {
   url: 'https://www.triangulo.com.gt',
   locale: 'es_GT',
   description:
-    'Agencia de reclutamiento en Guatemala. Reclutamiento y selección de personal, headhunting, pruebas psicométricas, polígrafo, estudios socioeconómicos y pruebas de confiabilidad.',
+    'Agencia de reclutamiento en Guatemala. Reclutamiento y selección de personal, headhunting, pruebas psicométricas y de integridad, polígrafo y estudios socioeconómicos.',
   tagline: 'Encontrar candidatos es fácil. Encontrar el indicado requiere método.',
   shortBio:
     'Agencia guatemalteca especializada en reclutamiento, selección de personal y evaluaciones de talento humano.',

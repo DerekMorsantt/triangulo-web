@@ -12,6 +12,9 @@
 /home-4          /                                  301
 /home-4/         /                                  301
 
+# Servicio fusionado con Pruebas psicométricas
+/servicios/pruebas-de-confiabilidad  /servicios/pruebas-psicometricas  301
+
 # Sección eliminada
 /talleres        /                                  301
 

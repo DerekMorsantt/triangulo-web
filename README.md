@@ -237,7 +237,6 @@ Fotos de bancos gratuitos con licencia de uso comercial sin costo (Pexels y Unsp
 | `psicometricas.webp` | Pruebas psicométricas | Borja Verbena — Unsplash ZxvBLkuErAY |
 | `poligrafia.webp` | Polígrafo | Ron Lach — Pexels 9869647 |
 | `socioeconomicos.webp` | Estudios socioeconómicos | Pavel Danilyuk — Pexels 7654450 |
-| `confiabilidad.webp` | Pruebas de confiabilidad | Kampus Production — Pexels 8815849 |
 
 - Cada foto existe en dos tamaños (`nombre.webp` y `nombre-800.webp`); el navegador descarga el que necesita.
 - Son fotos de banco: no presentarlas como el equipo de Triángulo. Para "Sobre nosotros", lo ideal a futuro es una foto real del equipo.
@@ -259,7 +258,7 @@ Encabezados reforzados, formulario con más capas de protección, `security.txt`
 
 ### Contenido
 - Talleres: sección, página y opción del formulario eliminadas; `/talleres` redirige a la portada.
-- Pruebas psicométricas: Cleaver (DISC) e IPV. Pruebas de confiabilidad: IntegrityX. En ambos servicios se indica que Triángulo es proveedor de las pruebas y envía los resultados en cuanto el candidato las resuelve.
+- Pruebas psicométricas: catálogo de 20 pruebas de HireX en tarjetas, incluidas las de integridad (IntegrityX, Ética y cumplimiento empresarial). El servicio "Pruebas de confiabilidad" se eliminó por ser redundante; su URL redirige a psicométricas. Se indica que Triángulo es proveedor de las pruebas y envía los resultados en cuanto el candidato las resuelve.
 - Fotografías provisionales reemplazadas por ilustraciones de marca (`src/lib/illustrations.ts`); los íconos crecen al pasar el cursor.
 - Clientes: 6 logotipos en `public/clientes/` (Corporación Shaddai Jireh, Grupo Corporativo Fundea, Men's Fashion, Dental Plus, +Vision y Aire Libre). Los de menor resolución se mejoraron; el de Shaddai Jireh se usa en gris oscuro porque el original es blanco y la sección tiene fondo blanco; su símbolo es el original limpiado y el texto se reescribió en Poppins Bold porque el original medía 12 px de alto. Reemplazar por el archivo oficial cuando la empresa lo comparta. Confirmar autorización de uso de cada marca.
 - Textos de servicios (qué incluye, beneficios, "recomendado para") redactados como propuesta: revisar que coincidan con la operación real.

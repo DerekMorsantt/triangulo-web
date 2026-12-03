@@ -14,7 +14,7 @@ const reasons: { icon: IconName; title: string; text: string }[] = [
   { icon: 'handshake', title: 'Sin solicitud de anticipo', text: 'Iniciamos tu proceso de reclutamiento sin pagos por adelantado.' },
   { icon: 'shield-check', title: 'Garantía de 30 días*', text: 'Si la contratación no funciona dentro del periodo de garantía, te respaldamos según las condiciones del servicio.' },
   { icon: 'clipboard-check', title: 'Resultados de pruebas al instante', text: 'Somos proveedores de pruebas como Cleaver, IPV e IntegrityX: recibes los resultados en cuanto el candidato termina.' },
-  { icon: 'users', title: 'Un solo aliado', text: 'Reclutamiento, pruebas psicométricas, polígrafo, estudios socioeconómicos y confiabilidad en un mismo lugar.' },
+  { icon: 'users', title: 'Un solo aliado', text: 'Reclutamiento, pruebas psicométricas, polígrafo y estudios socioeconómicos en un mismo lugar.' },
 ];
 
 const needs: { icon: IconName; need: string; answer: string; href: string; cta: string }[] = [
@@ -43,8 +43,8 @@ const needs: { icon: IconName; need: string; answer: string; href: string; cta: 
     icon: 'lock',
     need: 'Es un puesto de confianza',
     answer: 'Polígrafo, estudio socioeconómico y pruebas de integridad como IntegrityX para contratar con seguridad.',
-    href: '/servicios/pruebas-de-confiabilidad',
-    cta: 'Pruebas de confiabilidad',
+    href: '/servicios/poligrafia',
+    cta: 'Pruebas de polígrafo',
   },
 ];
 
@@ -59,7 +59,7 @@ const steps = [
 const faqs = [
   { q: '¿Cobran anticipo por el reclutamiento?', a: 'No. El servicio de reclutamiento no requiere anticipo.' },
   { q: '¿Qué garantía ofrecen?', a: 'El reclutamiento incluye una garantía de 30 días, sujeta a las condiciones del servicio. Te las explicamos en detalle en la propuesta comercial.' },
-  { q: '¿Pueden evaluar candidatos que yo ya tengo?', a: 'Sí. Puedes contratar solo las evaluaciones: pruebas psicométricas, de confiabilidad, polígrafo o estudios socioeconómicos.' },
+  { q: '¿Pueden evaluar candidatos que yo ya tengo?', a: 'Sí. Puedes contratar solo las evaluaciones: pruebas psicométricas y de integridad, polígrafo o estudios socioeconómicos.' },
   { q: '¿Cuándo recibo los resultados de las pruebas?', a: 'Somos proveedores de las pruebas: te enviamos los resultados en cuanto el candidato las resuelve.' },
   { q: '¿Para qué tipo de puestos reclutan?', a: `Perfiles ${profileAreas.map((p) => p.toLowerCase()).join(', ')}, para pequeñas, medianas y grandes empresas.` },
 ];

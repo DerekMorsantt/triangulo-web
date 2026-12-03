@@ -36,7 +36,6 @@ const SERVICES = new Set([
   'Pruebas psicométricas',
   'Pruebas de polígrafo',
   'Estudios socioeconómicos',
-  'Pruebas de confiabilidad',
   'Otro',
 ]);
 
