@@ -1,6 +1,6 @@
 ---
 title: Pruebas de confiabilidad
-summary: Somos proveedores de IntegrityX y otras herramientas de confiabilidad. Te enviamos los resultados en cuanto el candidato resuelve la prueba.
+summary: Somos proveedores de IntegrityX, Ética y cumplimiento empresarial y otras herramientas de confiabilidad. Te enviamos los resultados en cuanto el candidato termina.
 icon: shield-check
 order: 5
 seoTitle: Pruebas de confiabilidad para personal en Guatemala
@@ -11,7 +11,9 @@ callout:
 tests:
   - name: IntegrityX
     text: Prueba de integridad orientada a identificar actitudes relacionadas con la honestidad, la responsabilidad y el cumplimiento de normas en el trabajo.
-testsNote: Combinamos IntegrityX con otras herramientas de confiabilidad según el nivel de riesgo de cada puesto.
+  - name: Ética y cumplimiento empresarial
+    text: Evalúa las competencias relacionadas con la ética y el cumplimiento de normas dentro de la organización.
+testsNote: Combinamos estas pruebas con otras herramientas de confiabilidad según el nivel de riesgo de cada puesto.
 includes:
   - title: Análisis del nivel de riesgo
     text: Identificamos qué aspectos conviene evaluar según las responsabilidades del puesto.

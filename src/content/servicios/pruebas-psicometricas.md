@@ -1,6 +1,6 @@
 ---
 title: Pruebas psicométricas
-summary: Somos proveedores de pruebas como Cleaver e IPV, entre muchas otras. Te enviamos los resultados en cuanto el candidato las resuelve.
+summary: Somos proveedores de pruebas como Cleaver, IPV, 16PF, Raven y Terman. Te enviamos los resultados en cuanto el candidato las resuelve.
 icon: brain
 order: 2
 seoTitle: Pruebas psicométricas en Guatemala — proveedores de Cleaver, IPV y más
@@ -8,12 +8,55 @@ seoDescription: "Proveedores de pruebas psicométricas en Guatemala: Cleaver (DI
 callout:
   title: Somos proveedores de las pruebas
   text: Nosotros enviamos las pruebas a tus candidatos y te hacemos llegar los resultados en cuanto el candidato las resuelve. Sin esperas.
-tests:
-  - name: Cleaver (DISC)
-    text: Perfil de comportamiento laboral basado en cuatro factores (dominio, influencia, estabilidad y cumplimiento). Muestra cómo actúa la persona, cómo reacciona bajo presión y qué la motiva.
-  - name: IPV
-    text: Inventario de Personalidad para Vendedores. Mide la disposición y los rasgos asociados al éxito en puestos comerciales y de ventas.
-testsNote: Y muchas pruebas más de personalidad, inteligencia, aptitudes y competencias. Seleccionamos la combinación adecuada según el puesto.
+catalog:
+  - category: Comportamiento y habilidades
+    tests:
+      - name: "Cleaver (DISC)"
+        text: "Comportamiento laboral: cómo actúa la persona, cómo reacciona bajo presión y qué la motiva."
+      - name: "Comunicación"
+        text: "Competencias y habilidades de comunicación en el entorno laboral."
+      - name: "Comunicación (intermedio)"
+        text: "Habilidades de comunicación en un nivel intermedio de exigencia."
+      - name: "Escucha activa"
+        text: "Capacidad de escuchar, comprender y responder con atención."
+      - name: "Gestión del tiempo"
+        text: "Organización, priorización y manejo del tiempo de trabajo."
+      - name: "Habilidades de correo electrónico"
+        text: "Uso profesional del correo electrónico (Gmail)."
+  - category: Personalidad y competencias
+    tests:
+      - name: "16PF"
+        text: "Los 16 factores de la personalidad."
+      - name: "IPV"
+        text: "Inventario de Personalidad para Vendedores: rasgos asociados al éxito en ventas."
+      - name: "Myers-Briggs"
+        text: "Tipo de personalidad y preferencias de la persona."
+      - name: "Inteligencia emocional"
+        text: "Rasgos de personalidad y perfil psicológico desde la inteligencia emocional."
+      - name: "Mapa de competencias"
+        text: "Evaluación de 4 a 10 competencias según el diccionario de tu organización."
+      - name: "Aporte cultural (Culture Add)"
+        text: "Lo que la persona puede aportar a la cultura de tu empresa."
+      - name: "PPC"
+        text: "Competencias en marketing, ventas y estrategias comerciales."
+  - category: Inteligencia y razonamiento
+    tests:
+      - name: "Dominós"
+        text: "Razonamiento lógico a partir de series de fichas de dominó."
+      - name: "OTIS"
+        text: "Capacidad mental general."
+      - name: "OTIS Gamma"
+        text: "Versión de OTIS para niveles de exigencia superiores."
+      - name: "Raven"
+        text: "Razonamiento abstracto mediante matrices progresivas."
+      - name: "Terman"
+        text: "Escala de inteligencia."
+  - category: Integridad y ética
+    tests:
+      - name: "IntegrityX"
+        text: "Integridad, ética y conducta profesional."
+      - name: "Ética y cumplimiento empresarial"
+        text: "Competencias de ética y cumplimiento de normas en la organización."
 includes:
   - title: Definición de la batería de pruebas
     text: Elegimos las pruebas según el perfil, el nivel del puesto y las competencias que tu empresa necesita evaluar.
@@ -54,6 +97,6 @@ idealFor:
 
 Las pruebas psicométricas aportan información objetiva sobre cómo piensa, trabaja y se relaciona un candidato. Complementan la entrevista y la revisión de experiencia, y reducen el margen de error en la contratación.
 
-En Triángulo trabajamos con pruebas reconocidas como **Cleaver** e **IPV**, entre muchas otras. Las combinamos según lo que el puesto exige: no es lo mismo evaluar a un asesor de ventas que a un gerente de operaciones o a un auxiliar administrativo.
+En Triángulo trabajamos con pruebas reconocidas como **Cleaver**, **IPV**, **16PF**, **Raven** y **Terman**, entre otras de comportamiento, personalidad, inteligencia e integridad. Las combinamos según lo que el puesto exige: no es lo mismo evaluar a un asesor de ventas que a un gerente de operaciones o a un auxiliar administrativo.
 
 Somos proveedores directos de estas pruebas: las enviamos a tus candidatos y te hacemos llegar los resultados en cuanto las resuelven.

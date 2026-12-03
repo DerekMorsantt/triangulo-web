@@ -21,6 +21,9 @@ const servicios = defineCollection({
     /** Pruebas o herramientas que se aplican (p. ej. Cleaver, IPV) */
     tests: z.array(z.object({ name: z.string(), text: z.string() })).optional(),
     testsNote: z.string().optional(),
+    /** Catálogo agrupado por categoría (pruebas disponibles en HireX) */
+    catalog: z.array(z.object({ category: z.string(), tests: z.array(z.object({ name: z.string(), text: z.string() })) })).optional(),
+    catalogNote: z.string().optional(),
     /** "¿Qué incluye?" — pasos o componentes del servicio */
     includes: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
     /** Beneficios para la empresa */
