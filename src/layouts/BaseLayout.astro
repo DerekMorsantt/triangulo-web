@@ -19,7 +19,10 @@ interface Props {
 
 const { title, description, image = '/og/triangulo-og.jpg', noindex = false, schema } = Astro.props;
 const fullTitle = title.includes('Triángulo') ? title : `${title} | Triángulo Agencia de Reclutamiento`;
-const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname.replace(baseUrl, '').replace(/\/$/, '') || '/', site.url).href;
+// La demo (GitHub Pages) nunca se indexa: el sitio oficial será triangulo.com.gt
+const isDemo = import.meta.env.PUBLIC_DEMO === 'true';
 const ogImage = new URL(image, site.url).href;
 
 const orgSchema = {
@@ -46,7 +49,7 @@ const orgSchema = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {(noindex || isDemo) && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#151c32" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

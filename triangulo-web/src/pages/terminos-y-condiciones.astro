@@ -1,0 +1,71 @@
+---
+/**
+ * BORRADOR — debe revisarlo el asesor legal de Triángulo antes de cambiar
+ * `site.legalReviewed` a true.
+ */
+import LegalPage from '../components/legal/LegalPage.astro';
+import { site, contact, hirex } from '../data/site';
+---
+
+<LegalPage
+  title="Términos y condiciones"
+  description="Condiciones de uso del sitio web de Triángulo Agencia de Reclutamiento."
+  updated="3 de diciembre de 2026"
+>
+  <p>
+    Estos términos regulan el uso del sitio web de <strong>{site.name}</strong> («Triángulo»). Al navegar en él, aceptas estas condiciones.
+  </p>
+
+  <h2>1. Uso del sitio</h2>
+  <p>
+    El sitio tiene fines informativos sobre nuestros servicios de reclutamiento, selección y evaluación de personal. Te comprometes a usarlo de
+    forma lícita y a no enviar información falsa, de terceros sin autorización o con fines distintos a una solicitud de servicio.
+  </p>
+
+  <h2>2. Información de servicios y cotizaciones</h2>
+  <p>
+    La información publicada es orientativa. Las condiciones de cada servicio —incluidos precios, plazos y alcance— se establecen en la propuesta
+    comercial o el contrato correspondiente.
+  </p>
+
+  <h2>3. Garantía de reclutamiento</h2>
+  <p>
+    La garantía de 30 días y la modalidad sin anticipo aplican al servicio de reclutamiento y están sujetas a las condiciones del servicio indicadas
+    en la propuesta comercial o el contrato.
+  </p>
+
+  <h2>4. Vacantes y postulaciones</h2>
+  <p>
+    Las vacantes se publican y gestionan en nuestro portal <a href={hirex.jobsUrl} target="_blank" rel="noopener noreferrer">HireX</a>. La
+    publicación de una vacante no garantiza la contratación; la decisión final corresponde a la empresa que ofrece el puesto.
+  </p>
+
+  <h2>5. Propiedad intelectual</h2>
+  <p>
+    El logotipo, los textos, las ilustraciones y el diseño de este sitio pertenecen a Triángulo o se usan con autorización. Los logotipos de
+    empresas clientes pertenecen a sus respectivos titulares. No está permitido reproducirlos sin permiso.
+  </p>
+
+  <h2>6. Enlaces a otros sitios</h2>
+  <p>
+    El sitio incluye enlaces a plataformas de terceros, como HireX, WhatsApp y redes sociales. Triángulo no es responsable del contenido ni de las
+    políticas de esos sitios.
+  </p>
+
+  <h2>7. Limitación de responsabilidad</h2>
+  <p>
+    Procuramos que la información del sitio sea correcta y esté actualizada, pero no garantizamos que esté libre de errores ni que el sitio funcione
+    sin interrupciones.
+  </p>
+
+  <h2>8. Privacidad</h2>
+  <p>El tratamiento de datos personales se rige por nuestra <a href="/politica-de-privacidad">Política de privacidad</a>.</p>
+
+  <h2>9. Legislación aplicable</h2>
+  <p>Estos términos se rigen por las leyes de la República de Guatemala.</p>
+
+  <h2>10. Contacto</h2>
+  <p>
+    Para cualquier consulta sobre estos términos escríbenos a <a href={`mailto:${contact.email}`}>{contact.email}</a> o llámanos al PBX {contact.pbx}.
+  </p>
+</LegalPage>

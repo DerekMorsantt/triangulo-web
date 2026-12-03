@@ -1,0 +1,37 @@
+---
+import { brand, site } from '../../data/site';
+
+interface Props {
+  /** Color del fondo sobre el que va el logo */
+  on?: 'dark' | 'light';
+  size?: 'sm' | 'lg';
+  /** horizontal (encabezado) o vertical (footer) */
+  layout?: 'horizontal' | 'vertical';
+  class?: string;
+}
+const { on = 'dark', size = 'sm', layout = 'horizontal', class: className = '' } = Astro.props;
+const vertical = layout === 'vertical' && on === 'dark' && brand.logoVertical;
+const src = vertical ? brand.logoVertical : on === 'dark' ? brand.logoOnDark : brand.logoOnLight;
+const w = vertical ? brand.logoVerticalWidth : brand.logoWidth;
+const h = vertical ? brand.logoVerticalHeight : brand.logoHeight;
+const sizeClass = vertical ? 'h-24 w-auto sm:h-28' : size === 'lg' ? 'h-12 w-auto' : 'h-10 w-auto lg:h-12';
+---
+
+<a href="/" class={`inline-flex shrink-0 items-center ${className}`} aria-label={`${site.shortName} — ir al inicio`}>
+  {
+    src ? (
+      <img src={src} alt={site.name} width={w} height={h} class={sizeClass} decoding="async" />
+    ) : (
+      /* MARCADOR PROVISIONAL — reemplazar por el logotipo original (ver data/site.ts → brand) */
+      <span
+        data-placeholder="logo"
+        class={`inline-flex h-10 items-center border border-dashed px-3 text-[0.95rem] font-extrabold tracking-[0.16em] uppercase ${
+          on === 'dark' ? 'border-white/30 text-white' : 'border-navy/30 text-navy'
+        }`}
+        title="Logotipo provisional: colocar el archivo original"
+      >
+        Triángulo
+      </span>
+    )
+  }
+</a>

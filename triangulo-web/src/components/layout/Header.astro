@@ -1,0 +1,116 @@
+---
+import { nav, quoteCta, contact } from '../../data/site';
+import Logo from './Logo.astro';
+import Icon from '../ui/Icon.astro';
+
+// Quita la ruta base (demo en GitHub Pages) para marcar la página activa
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+const current = Astro.url.pathname.replace(baseUrl, '').replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+---
+
+<header id="site-header" class="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-navy/90 backdrop-blur-md transition-colors duration-300">
+  <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:bg-gold focus:px-4 focus:py-2 focus:font-bold focus:text-navy">
+    Saltar al contenido
+  </a>
+  <div class="container-brand flex h-[4.5rem] items-center justify-between gap-6">
+    <Logo on="dark" />
+
+    <nav aria-label="Principal" class="hidden xl:block">
+      <ul class="flex items-center gap-1">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class="relative px-3 py-2 text-[0.9rem] font-semibold text-white/80 transition-colors hover:text-white aria-[current=page]:text-white after:absolute after:inset-x-3 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href={quoteCta.href}
+        class="hidden min-h-11 items-center rounded-[var(--radius-brand)] bg-gold px-5 text-[0.9rem] font-bold text-navy transition-colors hover:bg-gold-soft sm:inline-flex"
+      >
+        {quoteCta.label}
+      </a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-brand)] border border-white/20 text-white xl:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <span class="sr-only">Abrir menú</span>
+        <Icon name="menu" size={22} class="menu-open" />
+        <Icon name="x" size={22} class="menu-close hidden" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú móvil -->
+  <div id="mobile-menu" class="hidden h-[calc(100svh-4.5rem)] overflow-y-auto border-t border-white/10 bg-navy xl:hidden">
+    <nav aria-label="Principal móvil" class="container-brand py-4">
+      <ul class="divide-y divide-white/10">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class="flex min-h-13 items-center justify-between py-3 text-lg font-semibold text-white aria-[current=page]:text-gold"
+              >
+                {item.label}
+                <Icon name="arrow-right" size={18} class="text-white/40" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-5 grid gap-3 pb-2 sm:grid-cols-2">
+        <a href={quoteCta.href} class="flex min-h-12 items-center justify-center rounded-[var(--radius-brand)] bg-gold font-bold text-navy">
+          {quoteCta.label}
+        </a>
+        <a
+          href={contact.whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-brand)] border border-white/25 font-bold text-white"
+        >
+          <Icon name="message-circle" size={18} /> WhatsApp {contact.whatsapp}
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('.sr-only')!.textContent = open ? 'Cerrar menú' : 'Abrir menú';
+      toggle.querySelector('.menu-open')?.classList.toggle('hidden', open);
+      toggle.querySelector('.menu-close')?.classList.toggle('hidden', !open);
+      menu.classList.toggle('hidden', !open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    window.matchMedia('(min-width: 80rem)').addEventListener('change', (e) => e.matches && setOpen(false));
+  }
+</script>

@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Button from '../components/ui/Button.astro';
+import Method from '../components/home/Method.astro';
+import Services from '../components/home/Services.astro';
+import Contact from '../components/home/Contact.astro';
+import { profileAreas, candidates, quoteCta } from '../data/site';
+---
+
+<BaseLayout
+  title="Sobre nosotros — agencia de reclutamiento en Guatemala"
+  description="Triángulo es una agencia guatemalteca de reclutamiento y selección de personal que conecta empresas con talento humano altamente calificado."
+>
+  <PageHero
+    eyebrow="Nosotros"
+    title="Impulsamos empresas a través del talento humano."
+    text="Somos una agencia especializada en reclutamiento y selección de personal en Guatemala, enfocada en conectar empresas con talento humano altamente calificado."
+  >
+    <div class="mt-10">
+      <Button href={quoteCta.href} variant="gold" icon="arrow-right">Solicitar personal</Button>
+    </div>
+  </PageHero>
+
+  <section class="section bg-white" aria-labelledby="enfoque-title">
+    <div class="container-brand">
+      <h2 id="enfoque-title" class="sr-only">Nuestro enfoque</h2>
+      <div class="grid gap-14 lg:grid-cols-2 lg:gap-20">
+        <div data-reveal>
+          <p class="eyebrow text-navy">Para empresas</p>
+          <p class="mt-6 text-2xl leading-snug font-extrabold tracking-tight sm:text-3xl">
+            Experiencia en contratación para pequeñas, medianas y grandes empresas.
+          </p>
+          <p class="mt-6 text-lg leading-relaxed text-muted">
+            Reclutamos y seleccionamos personal con procesos ágiles y evaluación estratégica, para que cada contratación responda a las necesidades, la cultura y los objetivos de tu organización.
+          </p>
+          <ul class="mt-8 grid grid-cols-2 gap-x-8">
+            {
+              profileAreas.map((area) => (
+                <li class="flex items-center gap-3 border-b border-line py-3.5 font-semibold text-navy">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-gold" aria-hidden="true" />
+                  {area}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div data-reveal>
+          <p class="eyebrow text-navy">Para candidatos</p>
+          <p class="mt-6 text-2xl leading-snug font-extrabold tracking-tight sm:text-3xl">{candidates.highlight}</p>
+          <p class="mt-6 text-lg leading-relaxed text-muted">
+            En Triángulo, nuestro valor principal es el desarrollo humano. Somos un equipo dedicado a guiar y apoyar a los postulantes para que consigan una oportunidad profesional significativa. Creemos en tu potencial y te acompañamos en cada paso.
+          </p>
+          <div class="mt-8">
+            <Button href="/vacantes" variant="outline-dark" icon="arrow-right">Ver vacantes</Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Method />
+  <Services />
+  <Contact />
+</BaseLayout>

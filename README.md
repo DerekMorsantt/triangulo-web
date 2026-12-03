@@ -140,6 +140,16 @@ Cada `git push` a `main` publica automáticamente; cada rama genera una vista pr
 
 ---
 
+## 7.1 Demo en GitHub Pages
+
+Para mostrar avances sin tocar el dominio, cada `git push` a `main` publica una demo en
+**https://derekmorsantt.github.io/triangulo-web/** (workflow `.github/workflows/github-pages.yml`).
+
+- Activación (una sola vez): en GitHub → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+- En una cuenta gratuita de GitHub, Pages solo funciona con el repositorio **público**. El código no contiene claves ni contraseñas.
+- La demo usa la subcarpeta `/triangulo-web`: `astro.config.mjs` agrega esa ruta a todos los enlaces solo cuando existe la variable `BASE_PATH`. En Cloudflare y en el dominio final el sitio funciona en la raíz sin cambios.
+- La demo **no se indexa** en Google (`PUBLIC_DEMO=true`) y el formulario aparece como pendiente, porque GitHub Pages no ejecuta la función de `/functions`. Los encabezados de seguridad (`_headers`) y las redirecciones (`_redirects`) solo aplican en Cloudflare.
+
 ## 8. Seguridad
 
 El sitio es estático: no tiene base de datos, panel de administración ni plugins, que son la principal puerta de entrada de ataques en WordPress. Además incluye:

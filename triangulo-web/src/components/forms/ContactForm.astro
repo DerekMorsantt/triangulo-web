@@ -1,0 +1,190 @@
+---
+/**
+ * Formulario comercial.
+ * - Validación en el navegador (accesible) + validación real en el servidor
+ *   (functions/api/contact.ts).
+ * - Antispam: Cloudflare Turnstile + campo trampa (honeypot).
+ * - Si falta configurar Turnstile o el servicio de correo, el formulario lo
+ *   indica claramente: NO se simula el envío.
+ */
+import { getCollection } from 'astro:content';
+import { contact } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+
+const services = (await getCollection('servicios')).sort((a, b) => a.data.order - b.data.order);
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+---
+
+<form id="formulario" class="contact-form" action="/api/contact" method="post" novalidate data-sitekey={siteKey}>
+  {
+    !siteKey && (
+      <div role="note" data-placeholder="formulario" class="mb-6 flex gap-3 rounded-[var(--radius-brand)] border border-dashed border-navy/30 bg-mist p-4 text-sm leading-relaxed text-navy">
+        <Icon name="file-text" size={18} class="mt-0.5 shrink-0" />
+        <p>
+          <strong>Envío pendiente de configuración.</strong> Falta conectar Turnstile y el servicio de correo (ver README). Mientras tanto,
+          escríbenos a <a class="font-semibold underline" href={`mailto:${contact.email}`}>{contact.email}</a>.
+        </p>
+      </div>
+    )
+  }
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label for="cf-name" class="field-label">Nombre completo</label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="3" maxlength="120" class="field-input" aria-describedby="cf-name-err" />
+      <p id="cf-name-err" class="field-error" hidden></p>
+    </div>
+    <div>
+      <label for="cf-company" class="field-label">Nombre de la empresa</label>
+      <input id="cf-company" name="company" type="text" autocomplete="organization" required minlength="2" maxlength="120" class="field-input" aria-describedby="cf-company-err" />
+      <p id="cf-company-err" class="field-error" hidden></p>
+    </div>
+    <div>
+      <label for="cf-email" class="field-label">Correo electrónico</label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="160" class="field-input" aria-describedby="cf-email-err" />
+      <p id="cf-email-err" class="field-error" hidden></p>
+    </div>
+    <div>
+      <label for="cf-phone" class="field-label">Número de teléfono</label>
+      <input id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9+\-\s\(\)]{8,20}" class="field-input" aria-describedby="cf-phone-err" />
+      <p id="cf-phone-err" class="field-error" hidden></p>
+    </div>
+    <div class="sm:col-span-2">
+      <label for="cf-service" class="field-label">Servicio de interés</label>
+      <div class="relative">
+        <select id="cf-service" name="service" required class="field-input appearance-none pr-12" aria-describedby="cf-service-err">
+          <option value="">Selecciona una opción</option>
+          {services.map((s) => <option value={s.data.title} data-slug={s.id}>{s.data.title}</option>)}
+          <option value="Otro">Otro</option>
+        </select>
+        <svg class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-navy" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </div>
+      <p id="cf-service-err" class="field-error" hidden></p>
+    </div>
+    <div class="sm:col-span-2">
+      <label for="cf-message" class="field-label">Mensaje</label>
+      <textarea id="cf-message" name="message" rows="5" required minlength="10" maxlength="2000" class="field-input resize-y" placeholder="Cuéntanos qué perfil necesitas o en qué podemos ayudarte." aria-describedby="cf-message-err"></textarea>
+      <p id="cf-message-err" class="field-error" hidden></p>
+    </div>
+
+    <!-- Campo trampa contra bots: invisible para personas -->
+    <div class="absolute -left-[9999px]" aria-hidden="true">
+      <label for="cf-website">No llenar este campo</label>
+      <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <!-- Momento en que se abrió el formulario (los bots envían en menos de 3 s) -->
+    <input type="hidden" name="started_at" value="" />
+
+    <div class="sm:col-span-2">
+      <label class="flex items-start gap-3 text-sm leading-relaxed text-muted">
+        <input id="cf-privacy" name="privacy" type="checkbox" value="yes" required class="mt-0.5 h-5 w-5 shrink-0 accent-navy" aria-describedby="cf-privacy-err" />
+        <span>
+          Acepto la <a href="/politica-de-privacidad" class="font-semibold text-navy underline" target="_blank">política de privacidad</a> y autorizo el uso de mis datos para responder a esta solicitud.
+        </span>
+      </label>
+      <p id="cf-privacy-err" class="field-error" hidden></p>
+    </div>
+
+    {siteKey && <div class="sm:col-span-2"><div class="cf-turnstile" data-sitekey={siteKey} data-language="es" data-theme="light"></div></div>}
+  </div>
+
+  <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+    <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[var(--radius-brand)] bg-navy px-7 font-bold text-white transition-colors hover:bg-navy-deep disabled:cursor-wait disabled:opacity-60">
+      <span class="submit-label">Enviar solicitud</span>
+      <Icon name="arrow-right" size={18} />
+    </button>
+    <p class="text-sm text-muted">Respondemos en horario hábil.</p>
+  </div>
+
+  <div class="form-status mt-6" role="status" aria-live="polite" tabindex="-1"></div>
+</form>
+
+{siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form.contact-form');
+  const startedAt = form?.querySelector<HTMLInputElement>('input[name="started_at"]');
+  if (startedAt) startedAt.value = String(Date.now());
+
+  const messages: Record<string, string> = {
+    name: 'Escribe tu nombre completo.',
+    company: 'Escribe el nombre de tu empresa.',
+    email: 'Escribe un correo electrónico válido.',
+    phone: 'Escribe un número de teléfono válido (mínimo 8 dígitos).',
+    service: 'Selecciona un servicio.',
+    message: 'Cuéntanos brevemente lo que necesitas (mínimo 10 caracteres).',
+    privacy: 'Debes aceptar la política de privacidad.',
+  };
+
+  function showStatus(type: 'ok' | 'error' | 'pending', text: string) {
+    const box = form!.querySelector<HTMLElement>('.form-status')!;
+    const styles = {
+      ok: 'border-emerald-700/30 bg-emerald-50 text-emerald-900',
+      error: 'border-red-700/30 bg-red-50 text-red-900',
+      pending: 'border-navy/30 bg-mist text-navy',
+    };
+    box.className = `form-status mt-6 rounded-[var(--radius-brand)] border p-4 text-sm leading-relaxed ${styles[type]}`;
+    box.textContent = text;
+    box.focus();
+  }
+
+  function validate(): boolean {
+    let firstInvalid: HTMLElement | null = null;
+    for (const name of Object.keys(messages)) {
+      const el = form!.elements.namedItem(name) as HTMLInputElement | null;
+      if (!el) continue;
+      const err = document.getElementById(`cf-${name}-err`);
+      const valid = el.type === 'checkbox' ? el.checked : el.checkValidity() && el.value.trim() !== '';
+      el.setAttribute('aria-invalid', String(!valid));
+      if (err) {
+        err.hidden = valid;
+        err.textContent = valid ? '' : messages[name];
+      }
+      if (!valid && !firstInvalid) firstInvalid = el;
+    }
+    firstInvalid?.focus();
+    return !firstInvalid;
+  }
+
+  // Preselecciona según el enlace
+  // y por servicio (?servicio=poligrafia), desde las páginas de cada servicio.
+  const params = new URLSearchParams(location.search);
+  const select = form?.elements.namedItem('service') as HTMLSelectElement | null;
+  if (select) {
+    const slug = params.get('servicio');
+    const opt = slug ? select.querySelector<HTMLOptionElement>(`option[data-slug="${CSS.escape(slug)}"]`) : null;
+    if (opt) select.value = opt.value;
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    if (!form.dataset.sitekey) {
+      showStatus('pending', 'El envío en línea aún no está configurado. Tu mensaje no se ha enviado: escríbenos a reclutamiento@triangulo.com.gt o por WhatsApp al 5514-7814.');
+      return;
+    }
+
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const label = btn.querySelector('.submit-label')!;
+    btn.disabled = true;
+    label.textContent = 'Enviando…';
+
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string };
+      if (res.ok && data.ok) {
+        form.reset();
+        showStatus('ok', '¡Gracias! Recibimos tu solicitud. Un especialista te contactará pronto.');
+      } else {
+        showStatus(res.status === 503 ? 'pending' : 'error', data.message ?? 'No pudimos enviar tu solicitud. Inténtalo de nuevo o escríbenos por correo.');
+      }
+    } catch {
+      showStatus('error', 'Hubo un problema de conexión. Inténtalo de nuevo en unos segundos.');
+    } finally {
+      btn.disabled = false;
+      label.textContent = 'Enviar solicitud';
+      (window as any).turnstile?.reset();
+    }
+  });
+</script>
