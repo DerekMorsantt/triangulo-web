@@ -131,8 +131,8 @@ export const statsHeading = 'Resultados que respaldan nuestro método';
  * El tamaño visual se equilibra solo, según la proporción del logo.
  */
 export const clients: { name: string; logo: string; width: number; height: number }[] = [
-  { name: "Levi's", logo: '/clientes/levis.webp', width: 461, height: 200 },
-  { name: 'Tommy Hilfiger', logo: '/clientes/tommy-hilfiger.webp', width: 1269, height: 200 },
+  { name: 'Corporación Shaddai Jireh, S.A.', logo: '/clientes/shaddai-jireh.webp', width: 1059, height: 200 },
+  { name: 'Grupo Corporativo Fundea', logo: '/clientes/fundea.webp', width: 227, height: 200 },
   { name: "Men's Fashion", logo: '/clientes/mensfashion.webp', width: 1532, height: 200 },
   { name: 'Dental Plus', logo: '/clientes/dental-plus.webp', width: 407, height: 200 },
   { name: '+Vision Clínica Óptica', logo: '/clientes/mas-vision.webp', width: 699, height: 200 },

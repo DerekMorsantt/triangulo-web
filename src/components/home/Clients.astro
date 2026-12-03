@@ -3,7 +3,12 @@ import { clients, site } from '../../data/site';
 const show = clients.length > 0 || site.showPlaceholders;
 
 /** Equilibrio óptico: los logos anchos se muestran más bajos y los compactos más altos. */
-const displayHeight = (w: number, h: number) => Math.round(Math.min(52, 92 / Math.sqrt(w / h)));
+// Los logos casi cuadrados (con texto pequeño) se muestran más altos
+const displayHeight = (w: number, h: number) => {
+  const ratio = w / h;
+  const cap = ratio < 1.5 ? 76 : ratio < 2.5 ? 60 : 52;
+  return Math.round(Math.min(cap, 92 / Math.sqrt(ratio)));
+};
 ---
 
 {
