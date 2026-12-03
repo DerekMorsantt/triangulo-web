@@ -28,6 +28,10 @@ benefits:
   - Decisiones de contratación respaldadas con datos objetivos
   - Mayor ajuste entre la persona, el puesto y la cultura de la empresa
   - Identificación temprana de fortalezas y áreas de desarrollo
+image:
+  src: /fotos/psicometricas.webp
+  alt: Persona resolviendo ejercicios en su escritorio frente a una pantalla
+  position: "50% 50%"
 visual:
   - icon: puzzle
     label: Personalidad

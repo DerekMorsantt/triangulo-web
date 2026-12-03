@@ -6,8 +6,9 @@
  *   correspondiente (src/lib/illustrations.ts).
  * - Si está vacío y no hay `art`, muestra un marcador "Fotografía provisional".
  *
- * Para fotos optimizadas por Astro (WebP/AVIF), cambia este <img> por
- * <Picture> de 'astro:assets' importando el archivo desde src/assets.
+ * Fotos en /public/fotos como WebP en dos tamaños: `nombre.webp` (grande) y
+ * `nombre-800.webp` (celular). Si existe la versión -800, se usa srcset para
+ * que cada pantalla descargue el tamaño que necesita.
  */
 import { illustrations, illustrationAlt, type IllustrationName } from '../../lib/illustrations';
 
@@ -19,9 +20,31 @@ interface Props {
   eager?: boolean;
   class?: string;
   label?: string;
+  /** Punto focal al recortar, p. ej. '70% 40%' */
+  position?: string;
+  /** Ancho aproximado en pantalla, para elegir el tamaño correcto */
+  sizes?: string;
+  /** Las fotos en /public/fotos tienen versión de 800 px */
+  responsive?: boolean;
 }
-const { src, art, alt, tone = 'light', eager = false, class: className = '', label = 'Fotografía provisional' } = Astro.props;
+const {
+  src,
+  art,
+  alt,
+  tone = 'light',
+  eager = false,
+  class: className = '',
+  label = 'Fotografía provisional',
+  position = 'center',
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+  responsive = true,
+} = Astro.props;
 const dark = tone === 'dark';
+// Prefija la ruta base (demo en GitHub Pages); en producción no cambia nada
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : path);
+const full = src ? withBase(src) : '';
+const srcset = src && responsive && src.endsWith('.webp') ? `${withBase(src.replace(/\.webp$/, '-800.webp'))} 800w, ${full} 1600w` : undefined;
 ---
 
 {
@@ -29,8 +52,11 @@ const dark = tone === 'dark';
     <div role="img" aria-label={illustrationAlt[art]} class={`h-full w-full ${className}`} set:html={illustrations[art]()} />
   ) : src ? (
     <img
-      src={src}
+      src={full}
+      srcset={srcset}
+      sizes={srcset ? sizes : undefined}
       alt={alt}
+      style={`object-position: ${position}`}
       class={`h-full w-full object-cover ${className}`}
       loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : 'auto'}

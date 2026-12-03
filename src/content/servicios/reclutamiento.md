@@ -32,6 +32,10 @@ benefits:
   - Recibes solo perfiles evaluados y alineados al puesto
   - Sin solicitud de anticipo
   - Garantía de 30 días, sujeta a las condiciones del servicio
+image:
+  src: /fotos/reclutamiento.webp
+  alt: Candidata estrecha la mano de la reclutadora al terminar una entrevista
+  position: "40% 40%"
 visual:
   - icon: target
     label: Perfil

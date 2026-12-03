@@ -8,7 +8,7 @@ import Photo from '../ui/Photo.astro';
   <!-- Fotografía a la derecha, integrada con el fondo -->
   <div class="absolute inset-y-0 right-0 -z-10 hidden w-[52%] lg:block">
     <div class="h-full w-full pt-[4.5rem]">
-      <Photo src={photos.hero.src} alt={photos.hero.alt} tone="dark" art="hero" eager />
+      <Photo src={photos.hero.src} alt={photos.hero.alt} position={photos.hero.position} tone="dark" art="hero" eager />
     </div>
     <!-- Fundido hacia el azul marino: fuerte para fotografía, suave para la ilustración -->
     {
@@ -43,7 +43,7 @@ import Photo from '../ui/Photo.astro';
 
   <!-- Foto en móvil y tablet: bajo el texto, sin superposición -->
   <div class="relative aspect-[4/3] w-full lg:hidden">
-    <Photo src={photos.hero.src} alt={photos.hero.alt} tone="dark" art="hero" />
+    <Photo src={photos.hero.src} alt={photos.hero.alt} position={photos.hero.position} sizes="100vw" tone="dark" art="hero" />
     {photos.hero.src && <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,#151c32,rgba(21,28,50,0))]" />}
   </div>
 </section>

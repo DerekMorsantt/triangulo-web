@@ -28,6 +28,10 @@ benefits:
   - Identificas riesgos antes de incorporar a una persona
   - Proteges los activos, la información y la reputación de tu empresa
   - Resultados confidenciales y fáciles de interpretar
+image:
+  src: /fotos/confiabilidad.webp
+  alt: Persona firmando documentos de un proceso de evaluación
+  position: "45% 50%"
 visual:
   - icon: fingerprint
     label: Integridad

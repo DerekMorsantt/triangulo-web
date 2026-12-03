@@ -7,6 +7,7 @@ import Icon from '../../components/ui/Icon.astro';
 import Contact from '../../components/home/Contact.astro';
 import { guaranteeNote, contact, site } from '../../data/site';
 import { serviceIllustration } from '../../lib/illustrations';
+import Photo from '../../components/ui/Photo.astro';
 
 export async function getStaticPaths() {
   const services = await getCollection('servicios');
@@ -18,7 +19,7 @@ const { Content } = await render(service);
 const d = service.data;
 const isRecruitment = service.id === 'reclutamiento';
 const quoteHref = `/contacto?servicio=${service.id}#formulario`;
-const visualSvg = d.visual ? serviceIllustration(d.icon, d.visual) : '';
+const visualSvg = !d.image && d.visual ? serviceIllustration(d.icon, d.visual) : '';
 const testCols = !d.tests ? '' : d.tests.length === 1 ? 'max-w-2xl' : d.tests.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3';
 
 // Otros servicios, para seguir navegando
@@ -68,8 +69,13 @@ const schema = {
         }
       </div>
       {
-        (d.visual || d.idealFor) && (
+        (d.image || d.visual || d.idealFor) && (
           <aside class="lg:col-span-5" aria-labelledby="ideal-title" data-reveal>
+            {d.image && (
+              <div class="aspect-[22/19] overflow-hidden rounded-[var(--radius-brand)] bg-mist">
+                <Photo src={d.image.src} alt={d.image.alt} position={d.image.position} sizes="(min-width: 1024px) 40vw, 100vw" />
+              </div>
+            )}
             {visualSvg && (
               <div
                 role="img"

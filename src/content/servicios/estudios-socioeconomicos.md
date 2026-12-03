@@ -21,6 +21,10 @@ benefits:
   - Detectas inconsistencias antes de la contratación
   - Reduces riesgos en puestos de confianza
   - Informe claro y fácil de consultar
+image:
+  src: /fotos/socioeconomicos.webp
+  alt: Profesional revisando expedientes y documentos en su escritorio
+  position: "35% 45%"
 visual:
   - icon: user-check
     label: Datos

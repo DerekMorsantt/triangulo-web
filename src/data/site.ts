@@ -183,10 +183,12 @@ export const guaranteeNote = '*Garantía aplicable al servicio de reclutamiento,
  * "Fotografía provisional". Coloca las fotos originales en
  * /src/assets/fotos/ (Astro las optimiza a WebP/AVIF) o en /public/fotos/.
  */
-export const photos = {
-  hero: { src: '', alt: 'Consultora de Triángulo en una reunión con un cliente empresarial' },
-  about: { src: '', alt: 'Equipo de Triángulo revisando perfiles de candidatos' },
-  jobs: { src: '', alt: 'Candidata preparándose para una entrevista de trabajo' },
+export const photos: Record<'hero' | 'about' | 'jobs', { src: string; alt: string; position?: string }> = {
+  // Fotos de bancos gratuitos (Pexels / Unsplash). Créditos en el README.
+  // `position` decide qué parte de la foto se ve cuando se recorta.
+  hero: { src: '/fotos/hero.webp', alt: 'Reclutador estrecha la mano de una candidata al cierre de una entrevista', position: '72% 35%' },
+  about: { src: '/fotos/nosotros.webp', alt: 'Revisión de un currículum durante una entrevista', position: '62% 50%' },
+  jobs: { src: '/fotos/candidatos.webp', alt: 'Candidata sonriente durante una entrevista de trabajo', position: '42% 40%' },
 };
 
 /**

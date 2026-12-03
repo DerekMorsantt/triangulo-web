@@ -25,6 +25,8 @@ const servicios = defineCollection({
     includes: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
     /** Beneficios para la empresa */
     benefits: z.array(z.string()).optional(),
+    /** Fotografía lateral (en /public/fotos). Si existe, reemplaza a la ilustración. */
+    image: z.object({ src: z.string(), alt: z.string(), position: z.string().optional() }).optional(),
     /** Ilustración lateral: íconos alrededor del servicio (máximo 6) */
     visual: z.array(z.object({ icon: z.enum(iconNames), label: z.string().max(18) })).max(6).optional(),
     /** Puestos o situaciones en que se recomienda */

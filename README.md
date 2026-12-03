@@ -225,6 +225,24 @@ Contenido propio (editable al inicio de `src/pages/empresas.astro`): por qué Tr
 ### Textos legales
 El sitio anterior no tenía política de privacidad ni términos. Se redactaron borradores (`src/pages/politica-de-privacidad.astro` y `terminos-y-condiciones.astro`) a partir de cómo funciona realmente el sitio: datos del formulario, WhatsApp, evaluaciones con consentimiento, HireX y cookies solo con aceptación. Guatemala no tiene, a diciembre de 2026, una ley específica de protección de datos personales (hay iniciativas en el Congreso), por lo que conviene que el asesor legal los revise y los actualice si se aprueba una ley.
 
+### Fotografías
+Fotos de bancos gratuitos con licencia de uso comercial sin costo (Pexels y Unsplash). No es obligatorio dar crédito, pero se registra aquí:
+
+| Archivo (`public/fotos/`) | Uso | Autor / fuente |
+| --- | --- | --- |
+| `hero.webp` | Portada | silverkblack — Pexels 36733334 |
+| `nosotros.webp` | Sobre nosotros | cottonbro studio — Pexels 5989933 |
+| `candidatos.webp` | Para candidatos | Tima Miroshnichenko — Pexels 5439148 |
+| `reclutamiento.webp` | Servicio de reclutamiento | Resume Genius — Unsplash IESB4iFVuzA |
+| `psicometricas.webp` | Pruebas psicométricas | Borja Verbena — Unsplash ZxvBLkuErAY |
+| `poligrafia.webp` | Polígrafo | Ron Lach — Pexels 9869647 |
+| `socioeconomicos.webp` | Estudios socioeconómicos | Pavel Danilyuk — Pexels 7654450 |
+| `confiabilidad.webp` | Pruebas de confiabilidad | Kampus Production — Pexels 8815849 |
+
+- Cada foto existe en dos tamaños (`nombre.webp` y `nombre-800.webp`); el navegador descarga el que necesita.
+- Son fotos de banco: no presentarlas como el equipo de Triángulo. Para "Sobre nosotros", lo ideal a futuro es una foto real del equipo.
+- Para cambiar una foto: reemplaza ambos archivos con el mismo nombre, o cambia la ruta en `src/data/site.ts` (`photos`) o en el campo `image` del servicio. `position` ajusta qué parte se ve al recortar (por ejemplo `'70% 40%'`).
+
 ### Encabezados de páginas internas
 Todas las páginas internas comparten la misma altura de encabezado (640 px en escritorio) y el contorno del isotipo se dimensiona según esa altura, así nunca se recorta (`src/components/layout/PageHero.astro`).
 

@@ -9,7 +9,7 @@ import GeoAccent from '../ui/GeoAccent.astro';
   <div class="container-brand grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
     <div class="relative lg:col-span-5" data-reveal>
       <div class="aspect-[4/5] overflow-hidden rounded-[var(--radius-brand)]">
-        <Photo src={photos.about.src} alt={photos.about.alt} art="about" />
+        <Photo src={photos.about.src} alt={photos.about.alt} position={photos.about.position} sizes="(min-width: 1024px) 40vw, 100vw" art="about" />
       </div>
       <GeoAccent variant="corner" class="absolute -right-5 -bottom-5 h-24 w-24 text-navy/15 sm:-right-8 sm:-bottom-8" />
     </div>

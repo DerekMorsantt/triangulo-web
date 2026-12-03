@@ -19,6 +19,10 @@ benefits:
   - Refuerza la cultura de transparencia y confianza
   - Complementa entrevistas, referencias y otras evaluaciones
   - Manejo confidencial de la información
+image:
+  src: /fotos/poligrafia.webp
+  alt: Entrevista de evaluación en una sala tranquila
+  position: "62% 40%"
 visual:
   - icon: handshake
     label: Consentimiento
