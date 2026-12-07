@@ -53,14 +53,14 @@ En `src/data/site.ts`, `site.showPlaceholders: true` muestra marcadores visibles
 - [x] Hero, sobre nosotros y candidatos usan ilustraciones de marca (`src/lib/illustrations.ts`). Si más adelante se desea usar fotografías, basta con indicar su ruta en `photos.*.src` y la ilustración se reemplaza sola.
 - [x] Imagen Open Graph 1200×630 → `public/og/triangulo-og.jpg`.
 - [x] Cifras reales confirmadas por Triángulo (ver sección 10).
-- [x] Logos de clientes (6) en `public/clientes/`, registrados en `clients`. Confirmar la autorización de cada empresa antes de publicar.
+- [x] Logos de clientes (6) en `public/clientes/`, registrados en `clients`. Uso autorizado, confirmado por Triángulo (diciembre de 2026).
 - [x] Redes sociales: Facebook, Instagram y LinkedIn.
 - [x] URL de HireX confirmada: `https://tringulo.hirex.app/jobs/search`.
-- [ ] **Textos legales en borrador** (política de privacidad y términos). El sitio anterior no tenía. Deben revisarlos asesores legales; después cambiar `site.legalReviewed` a `true` en `src/data/site.ts` (mientras tanto no se indexan en Google).
+- [x] Textos legales (política de privacidad y términos) aprobados por Triángulo (diciembre de 2026); `site.legalReviewed` en `true`, ya se indexan en Google.
 - [ ] **Descripciones de las 5 etapas del método** y de las modalidades de reclutamiento: redactadas como propuesta, revisar.
 - [ ] **Redirecciones 301** del sitio WordPress → `public/_redirects`.
 - [x] `/empresas` con contenido propio.
-- [ ] **Confirmar el número de WhatsApp**: el brief indica 5514-7814 y el sitio anterior usaba 4217-5365.
+- [x] WhatsApp confirmado: 5514-7814.
 
 ---
 
@@ -260,5 +260,5 @@ Encabezados reforzados, formulario con más capas de protección, `security.txt`
 - Talleres: sección, página y opción del formulario eliminadas; `/talleres` redirige a la portada.
 - Pruebas psicométricas: catálogo de 20 pruebas de HireX en tarjetas, incluidas las de integridad (IntegrityX, Ética y cumplimiento empresarial). El servicio "Pruebas de confiabilidad" se eliminó por ser redundante; su URL redirige a psicométricas. Se indica que Triángulo es proveedor de las pruebas y envía los resultados en cuanto el candidato las resuelve.
 - Fotografías provisionales reemplazadas por ilustraciones de marca (`src/lib/illustrations.ts`); los íconos crecen al pasar el cursor.
-- Clientes: 6 logotipos en `public/clientes/` (Corporación Shaddai Jireh, Grupo Corporativo Fundea, Men's Fashion, Dental Plus, +Vision y Aire Libre). Los de menor resolución se mejoraron; el de Shaddai Jireh se usa en gris oscuro porque el original es blanco y la sección tiene fondo blanco; su símbolo es el original limpiado y el texto se reescribió en Poppins Bold porque el original medía 12 px de alto. Reemplazar por el archivo oficial cuando la empresa lo comparta. Confirmar autorización de uso de cada marca.
+- Clientes: 6 logotipos en `public/clientes/` (Corporación Shaddai Jireh, Grupo Corporativo Fundea, Men's Fashion, Dental Plus, +Vision y Aire Libre). Los de menor resolución se mejoraron; el de Shaddai Jireh se usa en gris oscuro porque el original es blanco y la sección tiene fondo blanco; su símbolo es el original limpiado y el texto se reescribió en Poppins Bold porque el original medía 12 px de alto. Reemplazar por el archivo oficial cuando la empresa lo comparta. Uso de cada marca autorizado.
 - Textos de servicios (qué incluye, beneficios, "recomendado para") redactados como propuesta: revisar que coincidan con la operación real.

@@ -39,7 +39,7 @@ export const site = {
    * borrador. Mientras sea `false`, esas páginas no se indexan en Google.
    * Cámbialo a `true` cuando el asesor legal los apruebe.
    */
-  legalReviewed: false,
+  legalReviewed: true,
 };
 
 /** Años de experiencia (mínimo 1) */
