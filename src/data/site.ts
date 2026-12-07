@@ -190,7 +190,7 @@ export const guaranteeNote = '*Garantía aplicable al servicio de reclutamiento,
 export const photos: Record<'hero' | 'about' | 'jobs', { src: string; alt: string; position?: string }> = {
   // Fotos de bancos gratuitos (Pexels / Unsplash). Créditos en el README.
   // `position` decide qué parte de la foto se ve cuando se recorta.
-  hero: { src: '/fotos/hero.webp', alt: 'Reclutador estrecha la mano de una candidata al cierre de una entrevista', position: '72% 35%' },
+  hero: { src: '', alt: '' }, // vacío: se usa la ilustración del método (src/lib/illustrations.ts)
   about: { src: '/fotos/nosotros.webp', alt: 'Revisión de un currículum durante una entrevista', position: '62% 50%' },
   jobs: { src: '/fotos/candidatos.webp', alt: 'Candidata sonriente durante una entrevista de trabajo', position: '42% 40%' },
 };

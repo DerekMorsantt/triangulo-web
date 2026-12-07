@@ -6,6 +6,7 @@
  * automáticamente. Construidas con íconos Lucide y la paleta corporativa.
  */
 import { icons, type IconName } from './icons';
+import { penrosePath } from './brand-shapes';
 
 export type IllustrationName = 'hero' | 'about' | 'jobs';
 
@@ -23,44 +24,44 @@ const dots = (w: number, h: number, gap: number, color: string, opacity: number)
   return out;
 };
 
-/** HERO — embudo de selección: muchos perfiles → evaluación → el indicado */
+/** HERO — el método: isotipo de Penrose con las 5 etapas alrededor y "el indicado" al centro */
 function hero(): string {
   const cx = 320;
-  const top = 110;
-  const apex = 560;
-  const half = 215;
-  const halfAt = (y: number) => (half * (apex - y)) / (apex - top);
-  const rows = [
-    { y: 160, n: 7, op: 0.3, label: 'Búsqueda' },
-    { y: 265, n: 5, op: 0.45, label: 'Evaluación' },
-    { y: 365, n: 3, op: 0.65, label: 'Selección' },
+  const cy = 300;
+  const r = 215;
+  const steps: { name: IconName; n: string; title: string }[] = [
+    { name: 'target', n: '01', title: 'Perfil' },
+    { name: 'user-search', n: '02', title: 'Búsqueda' },
+    { name: 'brain', n: '03', title: 'Evaluación' },
+    { name: 'users', n: '04', title: 'Terna' },
+    { name: 'handshake', n: '05', title: 'Seguimiento' },
   ];
-  let people = '';
-  let ticks = '';
-  for (const r of rows) {
-    const start = cx - ((r.n - 1) * 52) / 2;
-    for (let i = 0; i < r.n; i++)
-      people += `<g class="ill-node"><circle cx="${start + i * 52}" cy="${r.y}" r="22" fill="transparent"/>${icon('user', start + i * 52, r.y, 30, '#ffffff', r.op)}</g>`;
-    const edge = cx + halfAt(r.y);
-    ticks += `<line x1="${edge + 10}" y1="${r.y}" x2="572" y2="${r.y}" stroke="#ffffff" stroke-opacity="0.12"/>`;
-    ticks += `<text x="582" y="${r.y + 4}" font-size="15" font-weight="600" fill="#aab3c5" font-family="inherit">${r.label}</text>`;
-  }
-  const fy = 462;
-  ticks += `<line x1="${cx + 48}" y1="${fy}" x2="572" y2="${fy}" stroke="${GOLD}" stroke-opacity="0.5"/>`;
-  ticks += `<text x="582" y="${fy + 4}" font-size="15" font-weight="700" fill="${GOLD}" font-family="inherit">El indicado</text>`;
-
-  return `<svg viewBox="60 70 620 520" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-  ${dots(680, 680, 34, '#ffffff', 0.06)}
-  <path d="M${cx - half} ${top} L${cx + half} ${top} L${cx} ${apex} Z" fill="${GOLD}" fill-opacity="0.03" stroke="${GOLD}" stroke-opacity="0.45" stroke-width="1.25" stroke-linejoin="round"/>
-  <path d="M${cx - half + 46} ${top + 26} L${cx + half - 46} ${top + 26} L${cx} ${apex - 70} Z" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
-  ${people}
-  <g class="ill-node">
-  <circle cx="${cx}" cy="${fy}" r="40" fill="${GOLD}" fill-opacity="0.12"/>
-  <circle cx="${cx}" cy="${fy}" r="30" fill="${NAVY_DEEP}" stroke="${GOLD}" stroke-width="1.5"/>
-  ${icon('user', cx, fy, 30, GOLD, 1, 2)}
-  </g>
-  <circle cx="${cx}" cy="${apex}" r="3.5" fill="${GOLD}"/>
-  ${ticks}
+  const text = (x: number, y: number, t: string, color: string, size: number) =>
+    `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${color}" font-family="inherit">${t}</text>`;
+  let nodes = '';
+  steps.forEach((st, i) => {
+    const a = ((-90 + i * 72) * Math.PI) / 180;
+    const x = cx + r * Math.cos(a);
+    const y = cy + r * Math.sin(a);
+    const below = y > cy + 40;
+    nodes += `<g class="ill-node ill-node--lg"><circle cx="${x}" cy="${y}" r="31" fill="${GOLD}" fill-opacity="0.1" stroke="${GOLD}" stroke-opacity="0.75" stroke-width="1.5"/>${icon(st.name, x, y, 26, GOLD, 1, 1.9)}</g>`;
+    nodes += text(x, below ? y + 56 : y - 46, st.title, '#ffffff', 16);
+    nodes += text(x, below ? y + 76 : y - 66, st.n, '#aab3c5', 13);
+  });
+  // Isotipo en tres intensidades de dorado (una por cara)
+  const s = 0.62;
+  const faces = penrosePath
+    .split('Z')
+    .map((d) => d.trim())
+    .filter(Boolean)
+    .map((d, i) => `<path d="${d} Z" fill="${GOLD}" fill-opacity="${[0.1, 0.2, 0.32][i]}" stroke="${GOLD}" stroke-opacity="0.7" stroke-width="2" stroke-linejoin="round"/>`)
+    .join('');
+  return `<svg viewBox="0 0 640 600" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  ${dots(640, 600, 34, '#ffffff', 0.06)}
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${GOLD}" stroke-opacity="0.2" stroke-dasharray="3 7"/>
+  <g transform="translate(${cx - (420 * s) / 2} ${cy - (368 * s) / 2 + 6}) scale(${s})">${faces}</g>
+  ${nodes}
+  <g class="ill-node ill-node--lg"><circle cx="${cx}" cy="${cy + 22}" r="44" fill="${GOLD}" fill-opacity="0.16"/><circle cx="${cx}" cy="${cy + 22}" r="33" fill="${GOLD}"/>${icon('user-check', cx, cy + 22, 32, NAVY, 1, 2)}</g>
 </svg>`;
 }
 
@@ -142,7 +143,7 @@ function jobs(): string {
 
 /** Texto alternativo de cada ilustración (accesibilidad) */
 export const illustrationAlt: Record<IllustrationName, string> = {
-  hero: 'Ilustración de un proceso de selección: muchos perfiles pasan por búsqueda, evaluación y selección hasta llegar al candidato indicado.',
+  hero: 'Ilustración del método de Triángulo: cinco etapas (perfil, búsqueda, evaluación, terna y seguimiento) alrededor del candidato indicado.',
   about: 'Ilustración de una empresa conectada con varios profesionales, uno de ellos destacado.',
   jobs: 'Ilustración de un maletín rodeado de etapas de la búsqueda de empleo: formación, búsqueda, postulación y contratación.',
 };

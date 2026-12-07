@@ -50,7 +50,7 @@ En `src/data/site.ts`, `site.showPlaceholders: true` muestra marcadores visibles
 
 - [x] Logotipo oficial en HD: horizontal (encabezado), vertical (footer), isotipo y favicon. Ver sección 10.
 - [ ] **Versión del logotipo para fondos blancos** (aún no se usa en el sitio).
-- [x] Hero, sobre nosotros y candidatos usan ilustraciones de marca (`src/lib/illustrations.ts`). Si más adelante se desea usar fotografías, basta con indicar su ruta en `photos.*.src` y la ilustración se reemplaza sola.
+- [x] La portada usa la ilustración del método (isotipo de Penrose con las 5 etapas; los íconos crecen al pasar el cursor). Sobre nosotros y candidatos usan fotografías. Las ilustraciones están en `src/lib/illustrations.ts`. Si más adelante se desea usar fotografías, basta con indicar su ruta en `photos.*.src` y la ilustración se reemplaza sola.
 - [x] Imagen Open Graph 1200×630 → `public/og/triangulo-og.jpg`.
 - [x] Cifras reales confirmadas por Triángulo (ver sección 10).
 - [x] Logos de clientes (6) en `public/clientes/`, registrados en `clients`. Uso autorizado, confirmado por Triángulo (diciembre de 2026).
@@ -230,7 +230,6 @@ Fotos de bancos gratuitos con licencia de uso comercial sin costo (Pexels y Unsp
 
 | Archivo (`public/fotos/`) | Uso | Autor / fuente |
 | --- | --- | --- |
-| `hero.webp` | Portada | silverkblack — Pexels 36733334 |
 | `nosotros.webp` | Sobre nosotros | cottonbro studio — Pexels 5989933 |
 | `candidatos.webp` | Para candidatos | Tima Miroshnichenko — Pexels 5439148 |
 | `reclutamiento.webp` | Servicio de reclutamiento | Resume Genius — Unsplash IESB4iFVuzA |

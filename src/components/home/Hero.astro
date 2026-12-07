@@ -7,7 +7,7 @@ import Photo from '../ui/Photo.astro';
 <section class="relative isolate overflow-hidden bg-navy pt-[4.5rem] text-white" aria-labelledby="hero-title">
   <!-- Fotografía a la derecha, integrada con el fondo -->
   <div class="absolute inset-y-0 right-0 -z-10 hidden w-[52%] lg:block">
-    <div class="h-full w-full pt-[4.5rem]">
+    <div class={photos.hero.src ? 'h-full w-full pt-[4.5rem]' : 'h-full w-full pt-28 pr-6 pb-12 pl-24'}>
       <Photo src={photos.hero.src} alt={photos.hero.alt} position={photos.hero.position} tone="dark" art="hero" eager />
     </div>
     <!-- Fundido hacia el azul marino: fuerte para fotografía, suave para la ilustración -->
@@ -42,7 +42,7 @@ import Photo from '../ui/Photo.astro';
   </div>
 
   <!-- Foto en móvil y tablet: bajo el texto, sin superposición -->
-  <div class="relative aspect-[4/3] w-full lg:hidden">
+  <div class={`relative w-full lg:hidden ${photos.hero.src ? 'aspect-[4/3]' : 'aspect-square px-2 pb-6'}`}>
     <Photo src={photos.hero.src} alt={photos.hero.alt} position={photos.hero.position} sizes="100vw" tone="dark" art="hero" />
     {photos.hero.src && <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,#151c32,rgba(21,28,50,0))]" />}
   </div>

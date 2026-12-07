@@ -104,8 +104,12 @@
 .ill-node:hover {
   transform: scale(1.15);
 }
+.ill-node--lg:hover {
+  transform: scale(1.25);
+}
 @media (prefers-reduced-motion: reduce) {
-  .ill-node:hover {
+  .ill-node:hover,
+  .ill-node--lg:hover {
     transform: none;
   }
 }
