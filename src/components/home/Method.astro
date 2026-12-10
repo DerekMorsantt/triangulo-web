@@ -1,8 +1,8 @@
 ---
 /**
  * "Nuestro método" en el estilo de la portada: fondo azul, etapas en círculos
- * dorados unidas por una línea. Al llegar a la sección, la línea se llena y
- * cada etapa se enciende en orden (CSS en global.css; sin movimiento, todo
+ * dorados unidas por tramos de línea. Al llegar a la sección, cada tramo se
+ * llena y cada etapa se enciende en orden (CSS en global.css; sin movimiento, todo
  * aparece encendido desde el inicio).
  */
 import { method, methodIntro } from '../../data/site';
@@ -26,11 +26,15 @@ const faces = penrosePath.split('Z').map((d) => d.trim()).filter(Boolean);
 
     <!-- Vertical en móvil, horizontal en escritorio -->
     <ol class="method-steps relative mt-16 grid gap-10 lg:mt-20 lg:grid-cols-5 lg:gap-8" data-reveal>
-      <span class="method-track" aria-hidden="true"></span>
-      <span class="method-fill" aria-hidden="true"></span>
       {
         method.map((m, i) => (
           <li class="relative grid grid-cols-[4.5rem_1fr] gap-5 lg:block">
+            {/* Tramo de línea hasta la siguiente etapa: así la línea empieza y termina en los círculos */}
+            {i < method.length - 1 && (
+              <span class="method-seg" style={`--i:${i}`} aria-hidden="true">
+                <span class="method-seg-fill" />
+              </span>
+            )}
             <span class="method-node relative z-10" style={`--i:${i}`} aria-hidden="true">
               <Icon name={stepIcons[i]} size={30} />
             </span>

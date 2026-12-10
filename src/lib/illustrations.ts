@@ -45,7 +45,9 @@ function hero(): string {
     const y = cy + r * Math.sin(a);
     const below = y > cy + 40;
     // .hx-in (aparición) envuelve a .ill-node (crece al pasar el cursor): así no compiten por `transform`
-    nodes += `<g class="hx-in" style="animation-delay:${0.15 + i * 0.15}s"><g class="ill-node ill-node--lg"><circle cx="${x}" cy="${y}" r="31" fill="${GOLD}" fill-opacity="0.1" stroke="${GOLD}" stroke-opacity="0.75" stroke-width="1.5"/>${icon(st.name, x, y, 26, GOLD, 1, 1.9)}</g></g>`;
+    // Cada etapa se pone dorada cuando el punto de la órbita pasa por ella (vuelta de 16 s, 5 etapas)
+    const pass = `animation-delay:${(i * 3.2 - 0.15).toFixed(2)}s`;
+    nodes += `<g class="hx-in" style="animation-delay:${0.15 + i * 0.15}s"><g class="ill-node ill-node--lg"><circle class="hx-node-c" style="${pass}" cx="${x}" cy="${y}" r="31" fill="${GOLD}" fill-opacity="0.1" stroke="${GOLD}" stroke-opacity="0.75" stroke-width="1.5"/>${icon(st.name, x, y, 26, GOLD, 1, 1.9).replace('<svg ', `<svg class="hx-node-i" style="${pass}" `)}</g></g>`;
     nodes += text(x, below ? y + 56 : y - 46, st.title, '#ffffff', 16);
     nodes += text(x, below ? y + 76 : y - 66, st.n, '#aab3c5', 13);
   });
@@ -233,13 +235,15 @@ export function radarIllustration(): string {
     const r = 40 + rnd() * 200;
     const x = cx + r * Math.cos((a * Math.PI) / 180);
     const y = cy + r * Math.sin((a * Math.PI) / 180);
-    if (Math.hypot(x - tx, y - ty) < 50 || Math.hypot(x - cx, y - cy) < 34) continue;
+    if (Math.hypot(x - tx, y - ty) < 50 || Math.hypot(x - cx, y - cy) < 34 || (Math.abs(x - cx) < 70 && y > cy + 28 && y < cy + 74)) continue;
     out += `<circle class="rd-dot" style="animation-delay:${delay(a).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#fff" fill-opacity="0.3"/>`;
   }
   // El indicado aparece la primera vez que el barrido pasa por su posición
   out += `<g class="rd-target" style="animation-delay:${delay(tAng).toFixed(2)}s"><g class="ill-node ill-node--lg"><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="40" fill="${GOLD}" fill-opacity="0.16"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="29" fill="${GOLD}"/>${icon('user-check', tx, ty, 28, NAVY, 1, 2)}</g>${text(tx, ty + 62, 'El indicado', GOLD, 15, 800)}</g>`;
   // Centro: tu empresa
-  out += `<g class="ill-node ill-node--lg"><circle cx="${cx}" cy="${cy}" r="26" fill="${NAVY_DEEP}" stroke="${GOLD}" stroke-opacity="0.75" stroke-width="1.5"/>${icon('building', cx, cy, 24, GOLD, 1, 1.9)}</g>${text(cx, cy + 48, 'Tu empresa', '#ffffff', 13)}`;
+  out += `<g class="ill-node ill-node--lg"><circle cx="${cx}" cy="${cy}" r="26" fill="${NAVY_DEEP}" stroke="${GOLD}" stroke-opacity="0.75" stroke-width="1.5"/>${icon('building', cx, cy, 24, GOLD, 1, 1.9)}</g>`;
+  // Etiqueta con fondo opaco: se lee aunque pase el barrido o haya puntos detrás
+  out += `<rect x="${cx - 56}" y="${cy + 36}" width="112" height="30" rx="15" fill="${NAVY_DEEP}" stroke="${GOLD}" stroke-opacity="0.45"/>${text(cx, cy + 56, 'Tu empresa', '#ffffff', 15, 800)}`;
   return `<svg viewBox="0 0 660 600" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${dots(660, 600, 34, '#ffffff', 0.05)}${out}</svg>`;
 }
 export const radarAlt = 'Ilustración de un radar que, entre muchos candidatos, encuentra al indicado para tu empresa.';

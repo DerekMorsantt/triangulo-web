@@ -18,28 +18,43 @@ const displayHeight = (w: number, h: number) => {
         <h2 id="clients-title" class="text-center text-xs font-bold tracking-[0.22em] text-muted uppercase" data-reveal>
           Empresas que confían en nosotros
         </h2>
-        <ul class="mt-10 grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-3" data-reveal>
-          {clients.length > 0
-            ? clients.map((c) => (
-                <li class="flex h-28 items-center justify-center bg-white px-6 sm:h-32">
-                  <img
-                    src={c.logo}
-                    alt={c.name}
-                    width={c.width}
-                    height={c.height}
-                    loading="lazy"
-                    decoding="async"
-                    style={`height:${displayHeight(c.width, c.height)}px`}
-                    class="w-auto max-w-[80%] object-contain transition duration-300 lg:opacity-75 lg:grayscale lg:hover:opacity-100 lg:hover:grayscale-0"
-                  />
-                </li>
-              ))
-            : Array.from({ length: 6 }).map(() => (
-                <li data-placeholder="cliente" class="flex h-28 items-center justify-center bg-white p-6">
-                  <span class="placeholder-tag border-navy/25 text-navy/45">Logo cliente</span>
-                </li>
-              ))}
-        </ul>
+        {/* Franja continua: la lista se repite una vez (copia oculta para lectores de pantalla) y se desplaza sin fin */}
+        {clients.length > 0 ? (
+          <div class="relative mt-10 border-y border-gold/40" data-reveal>
+            <span class="clients-dot -top-[4.5px]" aria-hidden="true" />
+            <span class="clients-dot -bottom-[4.5px]" style="animation-direction:alternate-reverse" aria-hidden="true" />
+            <div class="clients-marquee overflow-hidden py-9">
+              <div class="clients-track">
+                {[false, true].map((copy) => (
+                  <ul class={`flex shrink-0 items-center gap-16 pr-16 sm:gap-20 sm:pr-20 ${copy ? 'clients-copy' : ''}`} aria-hidden={copy ? 'true' : undefined}>
+                    {clients.map((c) => (
+                      <li class="flex shrink-0 items-center">
+                        <img
+                          src={c.logo}
+                          alt={copy ? '' : c.name}
+                          width={c.width}
+                          height={c.height}
+                          loading="lazy"
+                          decoding="async"
+                          style={`height:${displayHeight(c.width, c.height)}px`}
+                          class="w-auto opacity-75 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0"
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <ul class="mt-10 grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-3" data-reveal>
+            {Array.from({ length: 6 }).map(() => (
+              <li data-placeholder="cliente" class="flex h-28 items-center justify-center bg-white p-6">
+                <span class="placeholder-tag border-navy/25 text-navy/45">Logo cliente</span>
+              </li>
+            ))}
+          </ul>
+        )}
         {clients.length === 0 && (
           <p class="mt-4 text-center text-xs text-muted">Espacio preparado: se publicarán solo logotipos con autorización del cliente.</p>
         )}

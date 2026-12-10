@@ -17,20 +17,22 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     <Logo on="dark" />
 
     <nav aria-label="Principal" class="hidden xl:block">
-      <ul class="flex items-center gap-1">
+      <ul class="nav-list relative flex items-center gap-1">
         {
           nav.map((item) => (
             <li>
               <a
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
-                class="relative px-3 py-2 text-[0.9rem] font-semibold text-white/80 transition-colors hover:text-white aria-[current=page]:text-white after:absolute after:inset-x-3 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
+                class="nav-link relative px-3 py-2 text-[0.9rem] font-semibold text-white/80 transition-colors hover:text-white aria-[current=page]:text-white after:absolute after:inset-x-3 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
               >
                 {item.label}
               </a>
             </li>
           ))
         }
+        <!-- Subrayado dorado que se desliza entre opciones (solo con JavaScript; sin JS queda el subrayado de cada enlace) -->
+        <span class="nav-ink" aria-hidden="true"></span>
       </ul>
     </nav>
 
@@ -92,6 +94,35 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
 </header>
 
 <script>
+  // Subrayado del menú: descansa bajo la página actual y sigue al cursor o al foco del teclado
+  const list = document.querySelector<HTMLElement>('.nav-list');
+  const ink = list?.querySelector<HTMLElement>('.nav-ink');
+  if (list && ink) {
+    const links = [...list.querySelectorAll<HTMLAnchorElement>('.nav-link')];
+    const active = links.find((a) => a.getAttribute('aria-current') === 'page');
+    const moveTo = (a?: HTMLAnchorElement) => {
+      if (!a) {
+        ink.style.opacity = '0';
+        return;
+      }
+      ink.style.opacity = '1';
+      ink.style.left = `${a.offsetLeft + 12}px`;
+      ink.style.width = `${a.offsetWidth - 24}px`;
+    };
+    // Primera posición sin animación
+    ink.style.transition = 'none';
+    moveTo(active);
+    requestAnimationFrame(() => (ink.style.transition = ''));
+    links.forEach((a) => {
+      a.addEventListener('mouseenter', () => moveTo(a));
+      a.addEventListener('focus', () => moveTo(a));
+    });
+    list.addEventListener('mouseleave', () => moveTo(active));
+    list.addEventListener('focusout', (e) => !list.contains(e.relatedTarget as Node) && moveTo(active));
+    window.addEventListener('resize', () => moveTo(active));
+    document.fonts?.ready.then(() => moveTo(active));
+  }
+
   const toggle = document.getElementById('menu-toggle');
   const menu = document.getElementById('mobile-menu');
   if (toggle && menu) {

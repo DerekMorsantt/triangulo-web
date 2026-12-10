@@ -263,8 +263,10 @@ Encabezados reforzados, formulario con más capas de protección, `security.txt`
 - Textos de servicios (qué incluye, beneficios, "recomendado para") redactados como propuesta: revisar que coincidan con la operación real.
 
 ### Estilo "line art" y animaciones (diciembre de 2026)
-- **Portada:** las 5 etapas aparecen una por una, la órbita gira lento, un punto dorado la recorre y el centro "respira" (`src/lib/illustrations.ts` → `hero()`).
-- **Nuestro método:** sección en azul; la línea dorada se llena al llegar a la sección y cada etapa se enciende en orden (`src/components/home/Method.astro`).
-- **Empresas:** radar en el encabezado que encuentra "El indicado" (`radarIllustration()`; `PageHero` acepta `art`).
+- **Portada:** las 5 etapas aparecen una por una, la órbita gira lento y un punto dorado la recorre; cada etapa se pone dorada cuando el punto pasa por ella, y el centro "respira" (`src/lib/illustrations.ts` → `hero()`).
+- **Nuestro método:** sección en azul (en Nosotros y Servicios; se quitó de la portada). Tramos de línea entre los círculos que se llenan en orden y terminan en el último círculo (`src/components/home/Method.astro`).
+- **Empresas:** radar en el encabezado; "El indicado" aparece cuando lo apunta el barrido y se desvanece después (`radarIllustration()`; `PageHero` acepta `art`).
+- **Menú:** subrayado dorado que se desliza entre opciones y vuelve a la página actual (`Header.astro`).
+- **Clientes:** franja continua de logos; se detiene al pasar el mouse y, sin movimiento, los logos se muestran en filas (`Clients.astro`).
 - **404:** "Esta página se salió del método", con la etapa de búsqueda fuera de la órbita (`notFoundIllustration()`).
 - Todo el movimiento es CSS (`src/styles/global.css`, sin librerías) y se desactiva si el visitante pidió reducir el movimiento: en ese caso se ve el estado final.
