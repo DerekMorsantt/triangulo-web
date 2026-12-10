@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -46,6 +47,58 @@ function baseRewrite() {
   };
 }
 
+/**
+ * Seguridad (CSP sin 'unsafe-inline' en scripts):
+ * después de compilar, calcula la huella SHA-256 de cada <script> escrito
+ * dentro del HTML (los de Astro, el de la clase .js, el del consentimiento…)
+ * y la escribe en dist/_headers en lugar de 'unsafe-inline'. Así el navegador
+ * solo ejecuta esos scripts exactos. Los bloques JSON-LD (datos, no código)
+ * no se ejecutan y no necesitan huella.
+ * @returns {import('astro').AstroIntegration}
+ */
+function cspHashes() {
+  return {
+    name: 'triangulo-csp-hashes',
+    hooks: {
+      'astro:build:done': async ({ dir, logger }) => {
+        const root = fileURLToPath(dir);
+        /** @type {Set<string>} */
+        const hashes = new Set();
+        const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+        /** @param {string} folder */
+        const walk = async (folder) => {
+          for (const entry of await readdir(folder, { withFileTypes: true })) {
+            const path = join(folder, entry.name);
+            if (entry.isDirectory()) await walk(path);
+            else if (entry.name.endsWith('.html')) {
+              const html = await readFile(path, 'utf8');
+              for (const [, attrs, body] of html.matchAll(scriptRe)) {
+                if (/\bsrc\s*=/.test(attrs) || /application\/ld\+json/.test(attrs) || !body.trim()) continue;
+                hashes.add(`'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`);
+              }
+            }
+          }
+        };
+        await walk(root);
+        const headersPath = join(root, '_headers');
+        let headers;
+        try {
+          headers = await readFile(headersPath, 'utf8');
+        } catch {
+          return; // sin _headers (p. ej. demo en GitHub Pages)
+        }
+        const updated = headers.replace(/(script-src [^;]*?)\s'unsafe-inline'/, `$1 ${[...hashes].join(' ')}`);
+        if (updated === headers) {
+          logger.warn("No se encontró 'unsafe-inline' en script-src de _headers; la CSP no se modificó.");
+          return;
+        }
+        await writeFile(headersPath, updated);
+        logger.info(`CSP: ${hashes.size} script(s) en línea autorizados por huella SHA-256.`);
+      },
+    },
+  };
+}
+
 // Sitio 100 % estático. El formulario se procesa en una Cloudflare Pages
 // Function (/functions/api/contact.ts), sin necesidad de adaptador.
 export default defineConfig({
@@ -58,6 +111,7 @@ export default defineConfig({
       filter: (page) => !page.includes('/404'),
     }),
     baseRewrite(),
+    cspHashes(), // después de baseRewrite: las huellas se calculan sobre el HTML final
   ],
   image: {
     // Astro genera WebP/AVIF optimizados para las fotos en src/assets

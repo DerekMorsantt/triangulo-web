@@ -8,6 +8,8 @@
  * (p. ej. radarIllustration() en Empresas). En celular se mantiene el
  * contorno del isotipo para no alargar el encabezado.
  * `highlight` (opcional): segunda línea del título en dorado.
+ * Sin `art`, el contorno del isotipo se dibuja solo en dorado (todas las páginas
+ * internas menos Empresas y 404, que llevan su propia ilustración).
  */
 import GeoAccent from '../ui/GeoAccent.astro';
 
@@ -27,7 +29,7 @@ const { eyebrow, title, highlight, text, art, artLabel } = Astro.props;
   <div class={`pointer-events-none absolute inset-x-0 top-[4.5rem] bottom-0 -z-10 flex items-center justify-end ${art ? 'lg:hidden' : ''}`} aria-hidden="true">
     <GeoAccent
       variant="hero"
-      draw
+      draw={!art}
       class="mr-[-7rem] h-[20rem] w-auto opacity-60 sm:mr-[-3rem] sm:h-[75%] sm:opacity-100 lg:mr-[max(2rem,calc((100vw_-_80rem)_/_2))] lg:h-[78%]"
     />
   </div>

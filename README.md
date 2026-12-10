@@ -180,6 +180,9 @@ Estas opciones están en el panel de Cloudflare y no se activaron porque el brie
 
 Después de publicar, se puede verificar la configuración en https://securityheaders.com y https://observatory.mozilla.org.
 
+
+- **CSP sin `'unsafe-inline'` en scripts (diciembre de 2026):** al compilar, `astro.config.mjs` (integración `cspHashes`) calcula la huella SHA-256 de cada script escrito dentro del HTML y la pone en `dist/_headers` en lugar de `'unsafe-inline'`. El archivo `public/_headers` conserva `'unsafe-inline'` a propósito: la compilación lo reemplaza. Si se agrega un script en línea nuevo, no hay que hacer nada: su huella se calcula sola. **No activar Rocket Loader** en Cloudflare: reescribe los scripts y la CSP los bloquearía.
+
 ## 9. Accesibilidad y rendimiento
 
 - Objetivo WCAG 2.2 AA: contraste verificado de la paleta, foco visible dorado, enlace "Saltar al contenido", menú móvil con `aria-expanded` y cierre con Esc, mensajes de error asociados a cada campo.
