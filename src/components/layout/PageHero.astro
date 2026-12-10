@@ -3,29 +3,52 @@
  * Encabezado de páginas internas.
  * Todas las páginas comparten la misma altura mínima, así el contorno del
  * isotipo se ve completo y en la misma posición en todo el sitio.
+ *
+ * `art` (opcional): ilustración SVG para la mitad derecha en escritorio
+ * (p. ej. radarIllustration() en Empresas). En celular se mantiene el
+ * contorno del isotipo para no alargar el encabezado.
+ * `highlight` (opcional): segunda línea del título en dorado.
  */
 import GeoAccent from '../ui/GeoAccent.astro';
 
 interface Props {
   eyebrow: string;
   title: string;
+  highlight?: string;
   text?: string;
+  art?: string;
+  artLabel?: string;
 }
-const { eyebrow, title, text } = Astro.props;
+const { eyebrow, title, highlight, text, art, artLabel } = Astro.props;
 ---
 
 <section class="relative isolate flex min-h-[30rem] flex-col overflow-hidden bg-navy pt-[4.5rem] text-white sm:min-h-[34rem] lg:min-h-[40rem]">
   <!-- Contorno del isotipo: su tamaño depende de la altura del encabezado, nunca se recorta en escritorio -->
-  <div class="pointer-events-none absolute inset-x-0 top-[4.5rem] bottom-0 -z-10 flex items-center justify-end" aria-hidden="true">
+  <div class={`pointer-events-none absolute inset-x-0 top-[4.5rem] bottom-0 -z-10 flex items-center justify-end ${art ? 'lg:hidden' : ''}`} aria-hidden="true">
     <GeoAccent
       variant="hero"
       class="mr-[-7rem] h-[20rem] w-auto opacity-60 sm:mr-[-3rem] sm:h-[75%] sm:opacity-100 lg:mr-[max(2rem,calc((100vw_-_80rem)_/_2))] lg:h-[78%]"
     />
   </div>
+  {
+    art && (
+      <div
+        class="absolute top-[4.5rem] right-0 bottom-0 -z-10 hidden w-[46%] py-8 pr-[max(1.5rem,calc((100vw_-_80rem)/2))] lg:block"
+        role="img"
+        aria-label={artLabel}
+        set:html={art}
+      />
+    )
+  }
   <div class="container-brand flex flex-1 flex-col justify-center py-16 sm:py-20">
-    <p class="eyebrow text-gold">{eyebrow}</p>
-    <h1 class="h-display mt-6 max-w-3xl">{title}</h1>
-    {text && <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted-inverse">{text}</p>}
-    <slot />
+    <div class={art ? 'lg:max-w-[34rem]' : ''}>
+      <p class="eyebrow text-gold">{eyebrow}</p>
+      <h1 class="h-display mt-6 max-w-3xl">
+        {title}
+        {highlight && <span class="mt-1 block text-gold">{highlight}</span>}
+      </h1>
+      {text && <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted-inverse">{text}</p>}
+      <slot />
+    </div>
   </div>
 </section>

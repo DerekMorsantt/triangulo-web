@@ -58,7 +58,7 @@ En `src/data/site.ts`, `site.showPlaceholders: true` muestra marcadores visibles
 - [x] URL de HireX confirmada: `https://tringulo.hirex.app/jobs/search`.
 - [x] Textos legales (política de privacidad y términos) aprobados por Triángulo (diciembre de 2026); `site.legalReviewed` en `true`, ya se indexan en Google.
 - [ ] **Descripciones de las 5 etapas del método** y de las modalidades de reclutamiento: redactadas como propuesta, revisar.
-- [ ] **Redirecciones 301** del sitio WordPress → `public/_redirects`.
+- [x] Redirecciones 301 del sitio WordPress → `public/_redirects` (lista de páginas indexadas en Search Console, diciembre de 2026).
 - [x] `/empresas` con contenido propio.
 - [x] WhatsApp confirmado: 5514-7814.
 
@@ -261,3 +261,10 @@ Encabezados reforzados, formulario con más capas de protección, `security.txt`
 - Fotografías provisionales reemplazadas por ilustraciones de marca (`src/lib/illustrations.ts`); los íconos crecen al pasar el cursor.
 - Clientes: 6 logotipos en `public/clientes/` (Corporación Shaddai Jireh, Grupo Corporativo Fundea, Men's Fashion, Dental Plus, +Vision y Aire Libre). Los de menor resolución se mejoraron; el de Shaddai Jireh se usa en gris oscuro porque el original es blanco y la sección tiene fondo blanco; su símbolo es el original limpiado y el texto se reescribió en Poppins Bold porque el original medía 12 px de alto. Reemplazar por el archivo oficial cuando la empresa lo comparta. Uso de cada marca autorizado.
 - Textos de servicios (qué incluye, beneficios, "recomendado para") redactados como propuesta: revisar que coincidan con la operación real.
+
+### Estilo "line art" y animaciones (diciembre de 2026)
+- **Portada:** las 5 etapas aparecen una por una, la órbita gira lento, un punto dorado la recorre y el centro "respira" (`src/lib/illustrations.ts` → `hero()`).
+- **Nuestro método:** sección en azul; la línea dorada se llena al llegar a la sección y cada etapa se enciende en orden (`src/components/home/Method.astro`).
+- **Empresas:** radar en el encabezado que encuentra "El indicado" (`radarIllustration()`; `PageHero` acepta `art`).
+- **404:** "Esta página se salió del método", con la etapa de búsqueda fuera de la órbita (`notFoundIllustration()`).
+- Todo el movimiento es CSS (`src/styles/global.css`, sin librerías) y se desactiva si el visitante pidió reducir el movimiento: en ese caso se ve el estado final.

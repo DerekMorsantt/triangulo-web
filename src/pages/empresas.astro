@@ -7,6 +7,7 @@ import Clients from '../components/home/Clients.astro';
 import Contact from '../components/home/Contact.astro';
 import { contact, guaranteeNote, profileAreas, companySizes, quoteCta, yearsActive, site } from '../data/site';
 import type { IconName } from '../lib/icons';
+import { radarIllustration, radarAlt } from '../lib/illustrations';
 
 /* ---------- Contenido propio de la página (editable aquí) ---------- */
 
@@ -80,6 +81,8 @@ const faqSchema = {
     eyebrow="Para empresas"
     title="Contrata al talento correcto sin desgastar a tu equipo."
     text={`Desde ${site.foundedYear} ayudamos a empresas guatemaltecas a reclutar y evaluar personal con un método claro, sin anticipo y con garantía.`}
+    art={radarIllustration()}
+    artLabel={radarAlt}
   >
     <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
       <Button href={quoteCta.href} variant="gold" icon="arrow-right">Solicitar propuesta comercial</Button>

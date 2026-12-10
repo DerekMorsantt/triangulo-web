@@ -139,3 +139,217 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Movimiento de las ilustraciones (estilo "line art" dorado).          */
+/* Solo con movimiento permitido; sin animación se ve el estado final.  */
+/* ------------------------------------------------------------------ */
+@keyframes hx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hx-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.3;
+  }
+}
+@keyframes hx-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rd-spin {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+@keyframes rd-blip {
+  0% {
+    fill: #eecf37;
+    fill-opacity: 1;
+    transform: scale(1.6);
+  }
+  25%,
+  100% {
+    fill: #ffffff;
+    fill-opacity: 0.3;
+    transform: none;
+  }
+}
+@keyframes nf-bob {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(6px, -10px);
+  }
+}
+
+/* Centros de giro: las ilustraciones usan viewBox de 640×600 (portada, 404) y 660×600 (radar) */
+.hx-orbit,
+.hx-comet {
+  transform-box: view-box;
+  transform-origin: 320px 300px;
+}
+.hx-in,
+.hx-halo,
+.rd-dot,
+.rd-target {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.rd-sweep {
+  transform-box: view-box;
+  transform-origin: 330px 300px;
+  transform: rotate(150deg); /* posición fija si no hay movimiento */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hx-orbit {
+    animation: hx-spin 90s linear infinite;
+  }
+  .hx-comet {
+    animation: hx-spin 16s linear infinite;
+  }
+  .hx-halo {
+    animation: hx-breathe 3.2s ease-in-out infinite;
+  }
+  .hx-in {
+    animation: hx-in 0.7s var(--ease-brand) both;
+  }
+  .rd-sweep {
+    animation: rd-spin 6s linear infinite; /* = RADAR_S en illustrations.ts */
+  }
+  .rd-dot {
+    animation: rd-blip 6s linear infinite;
+  }
+  .rd-target {
+    animation: hx-in 0.6s var(--ease-brand) both;
+  }
+  .nf-lost {
+    animation: nf-bob 2.8s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx-comet {
+    display: none;
+  }
+}
+
+/* ---------- Sección "Nuestro método": línea que se llena y etapas que se encienden ---------- */
+@keyframes method-fill-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes method-fill-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes method-lit {
+  from {
+    background-color: var(--color-navy-deep);
+    border-color: rgb(255 255 255 / 0.2);
+    color: rgb(255 255 255 / 0.55);
+    box-shadow: none;
+  }
+}
+@keyframes method-num {
+  from {
+    color: #7d879c;
+  }
+}
+.method-track {
+  position: absolute;
+  top: 2.25rem;
+  bottom: 2.25rem;
+  left: 2.25rem;
+  border-left: 1px dashed rgb(255 255 255 / 0.18);
+}
+.method-fill {
+  position: absolute;
+  top: 2.25rem;
+  bottom: 2.25rem;
+  left: calc(2.25rem - 1px);
+  width: 2px;
+  background: linear-gradient(180deg, rgb(238 207 55 / 0.4), var(--color-gold));
+  box-shadow: 0 0 12px rgb(238 207 55 / 0.55);
+  transform-origin: top;
+}
+.method-node {
+  display: flex;
+  height: 4.5rem;
+  width: 4.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1.5px solid rgb(238 207 55 / 0.85);
+  background-color: rgb(238 207 55 / 0.12);
+  color: var(--color-gold);
+  box-shadow:
+    0 0 0 8px rgb(238 207 55 / 0.06),
+    0 0 24px rgb(238 207 55 / 0.25);
+}
+.method-num {
+  color: var(--color-gold);
+}
+@media (min-width: 1024px) {
+  .method-track {
+    top: 2.25rem;
+    right: 2.25rem;
+    bottom: auto;
+    border-left: 0;
+    border-top: 1px dashed rgb(255 255 255 / 0.18);
+  }
+  .method-fill {
+    top: calc(2.25rem - 1px);
+    right: 2.25rem;
+    bottom: auto;
+    left: 2.25rem;
+    width: auto;
+    height: 2px;
+    background: linear-gradient(90deg, rgb(238 207 55 / 0.4), var(--color-gold));
+    transform-origin: left;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .method-steps .method-fill {
+    animation: method-fill-y 4s linear both paused;
+  }
+  .js .method-steps .method-node {
+    animation: method-lit 0.5s ease-out both paused;
+    animation-delay: calc(var(--i) * 1s);
+  }
+  .js .method-steps .method-num {
+    animation: method-num 0.5s ease-out both paused;
+    animation-delay: calc(var(--i) * 1s);
+  }
+  .js .method-steps.is-visible .method-fill,
+  .js .method-steps.is-visible .method-node,
+  .js .method-steps.is-visible .method-num {
+    animation-play-state: running;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .js .method-steps .method-fill {
+    animation-name: method-fill-x;
+  }
+}
