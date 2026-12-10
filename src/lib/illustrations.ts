@@ -45,8 +45,8 @@ function hero(): string {
     const y = cy + r * Math.sin(a);
     const below = y > cy + 40;
     // .hx-in (aparición) envuelve a .ill-node (crece al pasar el cursor): así no compiten por `transform`
-    // Cada etapa se pone dorada cuando el punto de la órbita pasa por ella (vuelta de 16 s, 5 etapas)
-    const pass = `animation-delay:${(i * 3.2 - 0.15).toFixed(2)}s`;
+    // Cada etapa se enciende poco a poco al acercarse el punto de la órbita (vuelta de 16 s, 5 etapas)
+    const pass = `animation-delay:${(i * 3.2 - 1).toFixed(2)}s`; // empieza 1 s antes de que llegue el punto
     nodes += `<g class="hx-in" style="animation-delay:${0.15 + i * 0.15}s"><g class="ill-node ill-node--lg"><circle class="hx-node-c" style="${pass}" cx="${x}" cy="${y}" r="31" fill="${GOLD}" fill-opacity="0.1" stroke="${GOLD}" stroke-opacity="0.75" stroke-width="1.5"/>${icon(st.name, x, y, 26, GOLD, 1, 1.9).replace('<svg ', `<svg class="hx-node-i" style="${pass}" `)}</g></g>`;
     nodes += text(x, below ? y + 56 : y - 46, st.title, '#ffffff', 16);
     nodes += text(x, below ? y + 76 : y - 66, st.n, '#aab3c5', 13);

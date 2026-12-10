@@ -9,12 +9,24 @@ import { penrosePath, penroseViewBox } from '../../lib/brand-shapes';
 interface Props {
   variant?: 'hero' | 'corner' | 'divider';
   class?: string;
+  /** Solo en 'hero': el contorno se dibuja en dorado al abrir la página (encabezados internos) */
+  draw?: boolean;
 }
-const { variant = 'corner', class: className = '' } = Astro.props;
+const { variant = 'corner', class: className = '', draw = false } = Astro.props;
+const faces = penrosePath.split('Z').map((d) => d.trim()).filter(Boolean);
 ---
 
 {
-  variant === 'hero' && (
+  variant === 'hero' && draw && (
+    <svg class={`geo-draw pointer-events-none ${className}`} viewBox={penroseViewBox} fill="none" aria-hidden="true">
+      {faces.map((d, i) => (
+        <path d={`${d} Z`} pathLength="1" style={`--d:${i * 0.35}s`} />
+      ))}
+    </svg>
+  )
+}
+{
+  variant === 'hero' && !draw && (
     <svg class={`pointer-events-none ${className}`} viewBox={penroseViewBox} fill="none" aria-hidden="true">
       <path d={penrosePath} stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.25" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
     </svg>

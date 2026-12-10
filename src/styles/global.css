@@ -356,32 +356,43 @@
 /* ---------- Portada: cada etapa se pone dorada cuando pasa el punto de la órbita ---------- */
 @keyframes hx-pass-c {
   0%,
-  6% {
+  100% {
+    fill-opacity: 0.1;
+    stroke-opacity: 0.75;
+  }
+  /* 1 s antes de que llegue el punto empieza a encenderse; llega al máximo cuando pasa y se apaga en ~2 s */
+  6.25% {
     fill-opacity: 1;
     stroke-opacity: 1;
   }
-  14%,
-  100% {
+  9% {
+    fill-opacity: 1;
+    stroke-opacity: 1;
+  }
+  22% {
     fill-opacity: 0.1;
     stroke-opacity: 0.75;
   }
 }
 @keyframes hx-pass-i {
   0%,
-  6% {
+  100% {
+    stroke: #eecf37;
+  }
+  6.25%,
+  9% {
     stroke: #151c32;
   }
-  14%,
-  100% {
+  22% {
     stroke: #eecf37;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hx-node-c {
-    animation: hx-pass-c 16s linear infinite; /* = vuelta de .hx-comet */
+    animation: hx-pass-c 16s ease-in-out infinite; /* = vuelta de .hx-comet */
   }
   .hx-node-i {
-    animation: hx-pass-i 16s linear infinite;
+    animation: hx-pass-i 16s ease-in-out infinite;
   }
 }
 
@@ -481,5 +492,38 @@
   .clients-copy,
   .clients-dot {
     display: none;
+  }
+}
+
+/* ---------- Encabezados internos: el isotipo se dibuja solo ---------- */
+@keyframes geo-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes geo-fill {
+  from {
+    fill-opacity: 0;
+  }
+}
+.geo-draw path {
+  fill: var(--color-gold);
+  fill-opacity: 0.04;
+  stroke: var(--color-gold);
+  stroke-opacity: 0.45;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .geo-draw path {
+    animation:
+      geo-draw 2.2s cubic-bezier(0.4, 0, 0.2, 1) both,
+      geo-fill 1.2s ease both;
+    animation-delay: var(--d), calc(var(--d) + 1.8s);
   }
 }
