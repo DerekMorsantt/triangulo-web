@@ -11,9 +11,9 @@ import Icon from '../ui/Icon.astro';
 import { missionVision } from '../../data/site';
 import type { IconName } from '../../lib/icons';
 
-const items: { icon: IconName; label: string; text: string; wide: boolean }[] = [
-  { icon: 'target', label: 'Misión', text: missionVision.mission, wide: true },
-  { icon: 'eye', label: 'Visión', text: missionVision.vision, wide: false },
+const items: { icon: IconName; label: string; text: string }[] = [
+  { icon: 'target', label: 'Misión', text: missionVision.mission },
+  { icon: 'eye', label: 'Visión', text: missionVision.vision },
 ];
 const corners = [
   'left-0 top-0 border-l-2 border-t-2',
@@ -42,7 +42,7 @@ const corners = [
             </h3>
             <p
               lang="es"
-              class={`mt-5 text-justify hyphens-auto leading-relaxed ${item.wide ? 'text-base text-white/85 sm:text-[1.05rem]' : 'text-lg font-semibold text-white sm:text-xl'}`}
+              class="mt-5 text-justify text-base leading-relaxed hyphens-auto text-white/85 sm:text-[1.05rem]"
             >
               {item.text}
             </p>
