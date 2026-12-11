@@ -73,13 +73,13 @@ const steps = ['Servicio', 'Detalles', 'Contacto'];
     <legend class="step2-title text-xl font-extrabold text-navy">Cuéntanos de la vacante</legend>
     <div class="mt-5 grid gap-5 sm:grid-cols-2">
       <div class="sm:col-span-2" data-detail="position">
-        <label for="cf-position" class="field-label"><span class="lbl-position">Puesto</span> <span class="font-normal text-muted">(opcional)</span></label>
-        <input id="cf-position" name="position" type="text" maxlength="120" class="field-input" placeholder="Ej.: ejecutivo de ventas" aria-describedby="cf-position-err" />
+        <label for="cf-position" class="field-label"><span class="lbl-position">Puesto</span></label>
+        <input id="cf-position" name="position" type="text" required minlength="2" maxlength="120" class="field-input" placeholder="Ej.: ejecutivo de ventas" aria-describedby="cf-position-err" />
         <p id="cf-position-err" class="field-error" hidden></p>
       </div>
       <div data-detail="vacancies">
-        <label for="cf-vacancies" class="field-label"><span class="lbl-vacancies">Número de vacantes</span> <span class="font-normal text-muted">(opcional)</span></label>
-        <input id="cf-vacancies" name="vacancies" type="number" inputmode="numeric" min="1" max="9999" class="field-input" aria-describedby="cf-vacancies-err" />
+        <label for="cf-vacancies" class="field-label"><span class="lbl-vacancies">Número de vacantes</span></label>
+        <input id="cf-vacancies" name="vacancies" type="number" inputmode="numeric" required min="1" max="9999" class="field-input" aria-describedby="cf-vacancies-err" />
         <p id="cf-vacancies-err" class="field-error" hidden></p>
       </div>
       <div data-detail="location">
@@ -87,7 +87,7 @@ const steps = ['Servicio', 'Detalles', 'Contacto'];
         <input id="cf-location" name="location" type="text" maxlength="120" class="field-input" placeholder="Ej.: Ciudad de Guatemala" />
       </div>
       <div class="sm:col-span-2">
-        <label for="cf-message" class="field-label lbl-message">Comentarios</label>
+        <label for="cf-message" class="field-label"><span class="lbl-message">Comentarios</span> <span class="opt-message font-normal text-muted">(opcional)</span></label>
         <textarea id="cf-message" name="message" rows="4" maxlength="2000" class="field-input resize-y" placeholder="Requisitos, fecha en que necesitas a la persona u otra información útil." aria-describedby="cf-message-err"></textarea>
         <p id="cf-message-err" class="field-error" hidden></p>
       </div>
@@ -181,8 +181,8 @@ const steps = ['Servicio', 'Detalles', 'Contacto'];
     const stepFields: string[][] = [['service'], ['position', 'vacancies', 'message'], ['name', 'company', 'email', 'phone', 'privacy']];
     const messages: Record<string, string> = {
       service: 'Selecciona un servicio.',
-      position: 'Escribe el puesto o cuéntanos en comentarios lo que necesitas.',
-      vacancies: 'Escribe un número entre 1 y 9999.',
+      position: 'Escribe el puesto.',
+      vacancies: 'Escribe cuántas personas (de 1 a 9999).',
       message: 'Escribe al menos 10 caracteres.',
       name: 'Escribe tu nombre completo.',
       company: 'Escribe el nombre de tu empresa.',
@@ -217,10 +217,15 @@ const steps = ['Servicio', 'Detalles', 'Contacto'];
       form!.querySelector('.lbl-vacancies')!.textContent = d.vacancies;
       form!.querySelector('.lbl-message')!.textContent = d.message;
       form!.querySelector<HTMLTextAreaElement>('#cf-message')!.placeholder = d.hint;
+      form!.querySelector<HTMLElement>('.opt-message')!.hidden = slugNow() === 'otro';
       form!.querySelectorAll<HTMLElement>('[data-detail]').forEach((el) => {
         const on = d.show.includes(el.dataset.detail!);
         el.hidden = !on;
-        if (!on) el.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.value = ''));
+        el.querySelectorAll<HTMLInputElement>('input').forEach((i) => {
+          if (!on) i.value = '';
+          // Puesto y número son obligatorios solo cuando se muestran
+          if (i.name !== 'location') i.required = on;
+        });
       });
     }
 
@@ -229,7 +234,9 @@ const steps = ['Servicio', 'Detalles', 'Contacto'];
       if (name === 'service') return val('service') !== '';
       // Puesto o comentarios: al menos uno de los dos
       const otro = slugNow() === 'otro';
-      if (name === 'position') return otro || val('position').length >= 2 || val('message').length >= 10;
+      // Con "Otro" solo se pide el mensaje; con los demás servicios, puesto y número de personas
+      if (name === 'position') return otro || val('position').length >= 2;
+      if (name === 'vacancies') return otro || /^[1-9][0-9]{0,3}$/.test(val('vacancies'));
       if (name === 'message') return otro ? val('message').length >= 10 : val('message') === '' || val('message').length >= 10;
       if (el instanceof HTMLInputElement && el.type === 'checkbox') return el.checked;
       if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return el.checkValidity() && (!el.required || el.value.trim() !== '');

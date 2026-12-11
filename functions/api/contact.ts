@@ -111,10 +111,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i.test(data.email)) errors.email = 'Correo inválido.';
   if (data.phone.replace(/\D/g, '').length < 8 || !/^[0-9+\-\s()]+$/.test(data.phone)) errors.phone = 'Teléfono inválido.';
   if (!SERVICES.has(data.service)) errors.service = 'Servicio inválido.';
-  // Puesto o comentarios: al menos uno de los dos
-  if (data.position.length < 2 && data.message.length < 10) errors.message = 'Indica el puesto o cuéntanos lo que necesitas.';
-  if (data.message && data.message.length < 10) errors.message = 'Mensaje demasiado corto.';
-  if (data.vacancies && !/^[1-9][0-9]{0,3}$/.test(data.vacancies)) errors.vacancies = 'Número de personas inválido.';
+  // Con "Otro" se pide el mensaje; con los demás servicios, puesto y número de personas
+  if (data.service === 'Otro') {
+    if (data.message.length < 10) errors.message = 'Cuéntanos lo que necesitas.';
+  } else {
+    if (data.position.length < 2) errors.position = 'Escribe el puesto.';
+    if (!/^[1-9][0-9]{0,3}$/.test(data.vacancies)) errors.vacancies = 'Número de personas inválido.';
+    if (data.message && data.message.length < 10) errors.message = 'Mensaje demasiado corto.';
+  }
   if (data.privacy !== 'yes') errors.privacy = 'Debe aceptar la política de privacidad.';
   if (Object.keys(errors).length) {
     return json(422, { ok: false, message: 'Revisa los campos marcados.', errors });

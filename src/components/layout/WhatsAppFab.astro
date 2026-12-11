@@ -1,10 +1,12 @@
 ---
 /**
  * Botón flotante de WhatsApp (celular y computadora).
- * El mensaje ya viene escrito según la página:
+ * Al tocarlo se abre un recuadro con el mensaje ya escrito según la página
+ * (se puede editar) y el botón "Abrir WhatsApp".
  *  - Vacantes → "busco empleo"
  *  - Empresas, Servicios y Contacto → "quiero cotizar"
  *  - Resto → mensaje general
+ * Sin JavaScript, el botón abre WhatsApp directamente.
  * Una burbuja con la invitación aparece una vez por visita y al pasar el mouse.
  */
 import { contact, waLink } from '../../data/site';
@@ -17,38 +19,128 @@ const message = isJobs ? contact.whatsappJobsMessage : isQuote ? contact.whatsap
 const tip = isJobs ? '¿Buscas empleo? Escríbenos' : isQuote ? '¿Quieres cotizar un proceso?' : '¿Tienes dudas? Escríbenos';
 ---
 
-<div class="wa-fab fixed right-4 bottom-4 z-40 flex items-center gap-3 lg:right-6 lg:bottom-6">
-  <span class="wa-tip pointer-events-none hidden rounded-xl rounded-br-sm bg-navy px-4 py-2.5 text-sm font-bold text-white shadow-[0_12px_30px_-10px_rgba(11,32,53,0.6)] sm:block" aria-hidden="true">
-    {tip}
-  </span>
-  <a
-    href={waLink(message)}
-    target="_blank"
-    rel="noopener noreferrer"
-    class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-navy shadow-[0_8px_24px_-8px_rgba(11,32,53,0.55)] transition-transform hover:scale-105"
+<div class="wa-fab fixed right-4 bottom-4 z-40 lg:right-6 lg:bottom-6" data-wa={contact.whatsappHref}>
+  <!-- Recuadro con el mensaje -->
+  <div
+    id="wa-panel"
+    class="wa-panel absolute right-0 bottom-[4.5rem] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-[#efeae2] shadow-[0_30px_60px_-20px_rgba(11,32,53,0.55)]"
+    role="dialog"
+    aria-label="Escribir por WhatsApp"
+    hidden
   >
-    <Icon name="message-circle" size={26} strokeWidth={2} label={`${tip} WhatsApp ${contact.whatsapp}`} />
-  </a>
+    <div class="flex items-center gap-3 bg-navy px-4 py-3.5 text-white">
+      <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-navy">
+        <Icon name="message-circle" size={20} strokeWidth={2} />
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="font-bold">Triángulo</p>
+        <p class="text-xs text-white/70">{contact.hours}</p>
+      </div>
+      <button type="button" class="wa-close inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/10" aria-label="Cerrar">
+        <Icon name="x" size={18} strokeWidth={2} />
+      </button>
+    </div>
+    <div class="p-4">
+      <label for="wa-text" class="mb-2 block text-xs font-semibold text-navy/70">Tu mensaje (puedes cambiarlo)</label>
+      <textarea
+        id="wa-text"
+        rows="3"
+        maxlength="500"
+        class="block w-full resize-none rounded-xl rounded-br-sm border-0 bg-[#d9fdd3] px-3.5 py-3 text-[0.95rem] leading-relaxed text-[#111] shadow-sm focus:ring-2 focus:ring-navy/30 focus:outline-none"
+      >{message}</textarea>
+      <a
+        href={waLink(message)}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="wa-send mt-4 flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-brand)] bg-[#1f8f4e] font-bold text-white transition-colors hover:bg-[#187a41]"
+      >
+        Abrir WhatsApp
+        <Icon name="arrow-up-right" size={18} strokeWidth={2} />
+      </a>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <span class="wa-tip pointer-events-none hidden rounded-xl rounded-br-sm bg-navy px-4 py-2.5 text-sm font-bold text-white shadow-[0_12px_30px_-10px_rgba(11,32,53,0.6)] sm:block" aria-hidden="true">
+      {tip}
+    </span>
+    <a
+      href={waLink(message)}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="wa-btn inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-navy shadow-[0_8px_24px_-8px_rgba(11,32,53,0.55)] transition-transform hover:scale-105"
+      aria-controls="wa-panel"
+      aria-expanded="false"
+    >
+      <Icon name="message-circle" size={26} strokeWidth={2} label={`${tip} WhatsApp ${contact.whatsapp}`} />
+    </a>
+  </div>
 </div>
 
 <script>
-  // La burbuja se muestra sola una vez por visita (a los 4 s, durante 6 s)
   const fab = document.querySelector<HTMLElement>('.wa-fab');
-  let seen = false;
-  try {
-    seen = sessionStorage.getItem('wa-tip') === '1';
-  } catch {
-    /* almacenamiento no disponible */
-  }
-  if (fab && !seen) {
-    setTimeout(() => {
-      fab.classList.add('is-tip');
-      try {
-        sessionStorage.setItem('wa-tip', '1');
-      } catch {
-        /* sin almacenamiento */
+  if (fab) {
+    const panel = fab.querySelector<HTMLElement>('.wa-panel')!;
+    const btn = fab.querySelector<HTMLAnchorElement>('.wa-btn')!;
+    const text = fab.querySelector<HTMLTextAreaElement>('#wa-text')!;
+    const send = fab.querySelector<HTMLAnchorElement>('.wa-send')!;
+    const base = fab.dataset.wa!;
+
+    const setOpen = (open: boolean) => {
+      panel.hidden = !open;
+      fab.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        fab.classList.remove('is-tip');
+        text.focus();
+        text.setSelectionRange(text.value.length, text.value.length);
       }
-      setTimeout(() => fab.classList.remove('is-tip'), 6000);
-    }, 4000);
+    };
+
+    // El botón abre el recuadro en lugar de ir directo a WhatsApp
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      setOpen(panel.hasAttribute('hidden'));
+    });
+    fab.querySelector('.wa-close')!.addEventListener('click', () => {
+      setOpen(false);
+      btn.focus();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!panel.hidden && !fab.contains(e.target as Node)) setOpen(false);
+    });
+
+    // El enlace usa el texto que la persona deje escrito
+    text.addEventListener('input', () => {
+      const msg = text.value.trim();
+      send.href = msg ? `${base}?text=${encodeURIComponent(msg)}` : base;
+    });
+    send.addEventListener('click', () => setOpen(false));
+
+    // La burbuja se muestra sola una vez por visita (a los 4 s, durante 6 s)
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('wa-tip') === '1';
+    } catch {
+      /* almacenamiento no disponible */
+    }
+    if (!seen) {
+      setTimeout(() => {
+        if (!panel.hidden) return;
+        fab.classList.add('is-tip');
+        try {
+          sessionStorage.setItem('wa-tip', '1');
+        } catch {
+          /* sin almacenamiento */
+        }
+        setTimeout(() => fab.classList.remove('is-tip'), 6000);
+      }, 4000);
+    }
   }
 </script>
