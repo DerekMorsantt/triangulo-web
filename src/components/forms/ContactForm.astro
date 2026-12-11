@@ -14,7 +14,7 @@ import Icon from '../ui/Icon.astro';
 
 const services = (await getCollection('servicios')).sort((a, b) => a.data.order - b.data.order);
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
-const steps = ['Servicio', 'Vacante', 'Contacto'];
+const steps = ['Servicio', 'Detalles', 'Contacto'];
 ---
 
 <form id="formulario" class="contact-form" action="/api/contact" method="post" novalidate data-sitekey={siteKey}>
@@ -70,24 +70,24 @@ const steps = ['Servicio', 'Vacante', 'Contacto'];
 
   <!-- Paso 2: la vacante -->
   <fieldset class="form-step mt-10" data-step="1">
-    <legend class="text-xl font-extrabold text-navy">Cuéntanos de la vacante</legend>
+    <legend class="step2-title text-xl font-extrabold text-navy">Cuéntanos de la vacante</legend>
     <div class="mt-5 grid gap-5 sm:grid-cols-2">
-      <div class="sm:col-span-2">
-        <label for="cf-position" class="field-label">Puesto <span class="font-normal text-muted">(opcional)</span></label>
+      <div class="sm:col-span-2" data-detail="position">
+        <label for="cf-position" class="field-label"><span class="lbl-position">Puesto</span> <span class="font-normal text-muted">(opcional)</span></label>
         <input id="cf-position" name="position" type="text" maxlength="120" class="field-input" placeholder="Ej.: ejecutivo de ventas" aria-describedby="cf-position-err" />
         <p id="cf-position-err" class="field-error" hidden></p>
       </div>
-      <div>
-        <label for="cf-vacancies" class="field-label">Número de personas <span class="font-normal text-muted">(opcional)</span></label>
+      <div data-detail="vacancies">
+        <label for="cf-vacancies" class="field-label"><span class="lbl-vacancies">Número de vacantes</span> <span class="font-normal text-muted">(opcional)</span></label>
         <input id="cf-vacancies" name="vacancies" type="number" inputmode="numeric" min="1" max="9999" class="field-input" aria-describedby="cf-vacancies-err" />
         <p id="cf-vacancies-err" class="field-error" hidden></p>
       </div>
-      <div>
+      <div data-detail="location">
         <label for="cf-location" class="field-label">Ubicación <span class="font-normal text-muted">(opcional)</span></label>
         <input id="cf-location" name="location" type="text" maxlength="120" class="field-input" placeholder="Ej.: Ciudad de Guatemala" />
       </div>
       <div class="sm:col-span-2">
-        <label for="cf-message" class="field-label">Comentarios</label>
+        <label for="cf-message" class="field-label lbl-message">Comentarios</label>
         <textarea id="cf-message" name="message" rows="4" maxlength="2000" class="field-input resize-y" placeholder="Requisitos, fecha en que necesitas a la persona u otra información útil." aria-describedby="cf-message-err"></textarea>
         <p id="cf-message-err" class="field-error" hidden></p>
       </div>
@@ -192,12 +192,45 @@ const steps = ['Servicio', 'Vacante', 'Contacto'];
     };
     const val = (name: string) => ((form.elements.namedItem(name) as HTMLInputElement | null)?.value ?? '').trim();
 
+    // El paso 2 cambia según el servicio elegido
+    type Detail = { title: string; position: string; vacancies: string; message: string; hint: string; show: string[] };
+    const evaluation = (location: boolean): Detail => ({
+      title: 'Cuéntanos de la evaluación',
+      position: 'Puesto de las personas a evaluar',
+      vacancies: 'Número de personas a evaluar',
+      message: 'Comentarios',
+      hint: 'Fecha en que necesitas las evaluaciones u otra información útil.',
+      show: location ? ['position', 'vacancies', 'location'] : ['position', 'vacancies'],
+    });
+    const details: Record<string, Detail> = {
+      reclutamiento: { title: 'Cuéntanos de la vacante', position: 'Puesto', vacancies: 'Número de vacantes', message: 'Comentarios', hint: 'Requisitos, fecha en que necesitas a la persona u otra información útil.', show: ['position', 'vacancies', 'location'] },
+      'pruebas-psicometricas': evaluation(false),
+      poligrafia: evaluation(true),
+      'estudios-socioeconomicos': evaluation(true),
+      otro: { title: '¿En qué podemos ayudarte?', position: '', vacancies: '', message: 'Cuéntanos lo que necesitas', hint: 'Escribe en qué podemos ayudarte.', show: [] },
+    };
+    const slugNow = () => form!.querySelector<HTMLInputElement>('input[name="service"]:checked')?.dataset.slug ?? 'reclutamiento';
+    function applyDetails() {
+      const d = details[slugNow()] ?? details.reclutamiento;
+      form!.querySelector('.step2-title')!.textContent = d.title;
+      form!.querySelector('.lbl-position')!.textContent = d.position;
+      form!.querySelector('.lbl-vacancies')!.textContent = d.vacancies;
+      form!.querySelector('.lbl-message')!.textContent = d.message;
+      form!.querySelector<HTMLTextAreaElement>('#cf-message')!.placeholder = d.hint;
+      form!.querySelectorAll<HTMLElement>('[data-detail]').forEach((el) => {
+        const on = d.show.includes(el.dataset.detail!);
+        el.hidden = !on;
+        if (!on) el.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.value = ''));
+      });
+    }
+
     function isValid(name: string): boolean {
       const el = form!.elements.namedItem(name);
       if (name === 'service') return val('service') !== '';
       // Puesto o comentarios: al menos uno de los dos
-      if (name === 'position') return val('position').length >= 2 || val('message').length >= 10;
-      if (name === 'message') return val('message') === '' || val('message').length >= 10;
+      const otro = slugNow() === 'otro';
+      if (name === 'position') return otro || val('position').length >= 2 || val('message').length >= 10;
+      if (name === 'message') return otro ? val('message').length >= 10 : val('message') === '' || val('message').length >= 10;
       if (el instanceof HTMLInputElement && el.type === 'checkbox') return el.checked;
       if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return el.checkValidity() && (!el.required || el.value.trim() !== '');
       return true;
@@ -272,6 +305,7 @@ const steps = ['Servicio', 'Vacante', 'Contacto'];
     // Al elegir un servicio se pasa solo al siguiente paso
     form.querySelectorAll<HTMLInputElement>('input[name="service"]').forEach((r) =>
       r.addEventListener('change', () => {
+        applyDetails();
         validate(['service']);
         setTimeout(() => step === 0 && show(1), 250);
       }),
@@ -282,6 +316,7 @@ const steps = ['Servicio', 'Vacante', 'Contacto'];
     const pre = slug ? form.querySelector<HTMLInputElement>(`input[name="service"][data-slug="${CSS.escape(slug)}"]`) : null;
     if (pre) {
       pre.checked = true;
+      applyDetails();
       show(1, false);
     }
 
@@ -327,6 +362,7 @@ const steps = ['Servicio', 'Vacante', 'Contacto'];
         const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string };
         if (res.ok && data.ok) {
           form.reset();
+          applyDetails();
           if (startedAt) startedAt.value = String(Date.now());
           show(0, false);
           showStatus('ok', '¡Gracias! Recibimos tu solicitud. Un especialista te contactará pronto.');
