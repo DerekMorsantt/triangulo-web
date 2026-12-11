@@ -1,0 +1,41 @@
+---
+/**
+ * Preguntas frecuentes (acordeón accesible con <details>, sin JavaScript).
+ * Se abre con una transición suave en los navegadores que la admiten.
+ * Usar faqSchema() de src/lib/faq.ts para el marcado de Google (FAQPage).
+ */
+interface Props {
+  items: { q: string; a: string }[];
+  eyebrow?: string;
+  title?: string;
+  text?: string;
+  id?: string;
+  tone?: 'white' | 'mist';
+}
+const { items, eyebrow = 'Preguntas frecuentes', title = 'Lo que suelen preguntarnos.', text, id = 'faq-title', tone = 'white' } = Astro.props;
+---
+
+<section class={`section ${tone === 'mist' ? 'bg-mist' : 'bg-white'}`} aria-labelledby={id}>
+  <div class="container-brand grid gap-12 lg:grid-cols-12 lg:gap-20">
+    <div class="lg:col-span-4" data-reveal>
+      <p class="eyebrow text-navy">{eyebrow}</p>
+      <h2 id={id} class="h-section mt-6">{title}</h2>
+      {text && <p class="mt-6 leading-relaxed text-muted">{text}</p>}
+    </div>
+    <div class="border-t border-line lg:col-span-8">
+      {
+        items.map((f) => (
+          <details class="faq group border-b border-line" data-reveal>
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-bold text-navy [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <span class="faq-chev inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-gold transition-[transform,background-color] duration-300 group-open:rotate-180 group-open:bg-gold">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </span>
+            </summary>
+            <p class="max-w-2xl pb-6 leading-relaxed text-muted">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

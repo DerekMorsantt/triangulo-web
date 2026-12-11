@@ -14,7 +14,7 @@ interface Props {
   image?: string;
   noindex?: boolean;
   /** Datos estructurados adicionales específicos de la página */
-  schema?: Record<string, unknown>;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const { title, description, image = '/og/triangulo-og.jpg', noindex = false, schema } = Astro.props;

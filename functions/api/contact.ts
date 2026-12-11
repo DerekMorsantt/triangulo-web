@@ -98,6 +98,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     email: oneLine(form.get('email'), 160),
     phone: oneLine(form.get('phone'), 20),
     service: oneLine(form.get('service'), 80),
+    position: oneLine(form.get('position'), 120),
+    vacancies: oneLine(form.get('vacancies'), 6),
+    location: oneLine(form.get('location'), 120),
     message: clean(form.get('message'), 2000),
     privacy: clean(form.get('privacy'), 5),
   };
@@ -108,7 +111,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i.test(data.email)) errors.email = 'Correo inválido.';
   if (data.phone.replace(/\D/g, '').length < 8 || !/^[0-9+\-\s()]+$/.test(data.phone)) errors.phone = 'Teléfono inválido.';
   if (!SERVICES.has(data.service)) errors.service = 'Servicio inválido.';
-  if (data.message.length < 10) errors.message = 'Mensaje demasiado corto.';
+  // Puesto o comentarios: al menos uno de los dos
+  if (data.position.length < 2 && data.message.length < 10) errors.message = 'Indica el puesto o cuéntanos lo que necesitas.';
+  if (data.message && data.message.length < 10) errors.message = 'Mensaje demasiado corto.';
+  if (data.vacancies && !/^[1-9][0-9]{0,3}$/.test(data.vacancies)) errors.vacancies = 'Número de personas inválido.';
   if (data.privacy !== 'yes') errors.privacy = 'Debe aceptar la política de privacidad.';
   if (Object.keys(errors).length) {
     return json(422, { ok: false, message: 'Revisa los campos marcados.', errors });
@@ -143,7 +149,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     ['Correo', data.email],
     ['Teléfono', data.phone],
     ['Servicio', data.service],
+    ['Puesto', data.position],
+    ['Número de personas', data.vacancies],
+    ['Ubicación', data.location],
   ]
+    .filter(([, v]) => v)
     .map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;color:#64748b">${k}</td><td style="padding:6px 0"><strong>${escapeHtml(v)}</strong></td></tr>`)
     .join('');
 
@@ -154,8 +164,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       from: env.CONTACT_FROM,
       to: [env.CONTACT_TO],
       reply_to: data.email,
-      subject: `Nueva solicitud web: ${data.service} — ${data.company}`,
-      html: `<div style="font-family:Arial,sans-serif;color:#151c32"><h2>Nueva solicitud desde el sitio web</h2><table>${rows}</table><p style="margin-top:16px;white-space:pre-wrap">${escapeHtml(data.message)}</p></div>`,
+      subject: `Nueva solicitud web: ${data.service}${data.position ? ` (${data.position})` : ''} — ${data.company}`,
+      html: `<div style="font-family:Arial,sans-serif;color:#151c32"><h2>Nueva solicitud desde el sitio web</h2><table>${rows}</table>${data.message ? `<p style="margin-top:16px;white-space:pre-wrap">${escapeHtml(data.message)}</p>` : ''}</div>`,
     }),
   });
 

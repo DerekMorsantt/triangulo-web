@@ -274,3 +274,11 @@ Encabezados reforzados, formulario con más capas de protección, `security.txt`
 - **Clientes:** franja continua de logos; se detiene al pasar el mouse y, sin movimiento, los logos se muestran en filas (`Clients.astro`).
 - **404:** "Esta página se salió del método", con la etapa de búsqueda fuera de la órbita (`notFoundIllustration()`).
 - Todo el movimiento es CSS (`src/styles/global.css`, sin librerías) y se desactiva si el visitante pidió reducir el movimiento: en ese caso se ve el estado final.
+
+## Mejoras de diciembre de 2026
+
+- **WhatsApp con mensaje listo** (`src/components/layout/WhatsAppFab.astro`): el botón flotante se ve en celular y computadora. En Vacantes el mensaje dice "busco empleo"; en Empresas, Servicios y Contacto, "quiero cotizar". Los textos están en `contact` (`src/data/site.ts`).
+- **Preguntas frecuentes** (`src/components/ui/Faq.astro`): en Empresas y en cada servicio, con marcado de Google (FAQPage). Las de cada servicio se arman solas con la información aprobada del servicio (`src/lib/faq.ts`).
+- **Cotización por pasos** (`src/components/forms/ContactForm.astro`): servicio → vacante → contacto. Campos nuevos opcionales: puesto, número de personas y ubicación (también en `functions/api/contact.ts` y en la política de privacidad). Turnstile se dibuja al llegar al paso 3.
+- **Protección de datos para candidatos** (`/proteccion-de-datos`): resumen de la política de privacidad. Si cambia la política, actualizar también esta página.
+- **Servicios**: al pasar el mouse aparece una línea dorada y el ícono se dibuja.

@@ -72,6 +72,9 @@ export const contact = {
   whatsapp: '5514-7814',
   whatsappHref: 'https://wa.me/50255147814',
   whatsappMessage: 'Hola, me gustaría recibir información sobre sus servicios de reclutamiento.',
+  /** Mensajes listos según la página (botón flotante y botones "Hablar con un especialista") */
+  whatsappQuoteMessage: 'Hola, quiero cotizar un proceso de reclutamiento.',
+  whatsappJobsMessage: 'Hola, busco empleo y quiero información sobre las vacantes.',
   email: 'reclutamiento@triangulo.com.gt',
   /** Horario de atención (se muestra en contacto y footer) */
   hours: 'Lunes a viernes, de 8:00 a. m. a 5:00 p. m.',
@@ -207,3 +210,6 @@ export const photos: Record<'hero' | 'about' | 'jobs', { src: string; alt: strin
  * Integraciones (se configuran con variables de entorno, ver .env.example):
  * PUBLIC_TURNSTILE_SITE_KEY, PUBLIC_GA4_ID, PUBLIC_META_PIXEL_ID.
  */
+
+/** Enlace de WhatsApp con un mensaje ya escrito */
+export const waLink = (message: string) => `${contact.whatsappHref}?text=${encodeURIComponent(message)}`;

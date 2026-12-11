@@ -1,5 +1,5 @@
 ---
-import { businessAdvantages, guaranteeNote, contact } from '../../data/site';
+import { businessAdvantages, guaranteeNote, contact, waLink } from '../../data/site';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import GeoAccent from '../ui/GeoAccent.astro';
@@ -18,7 +18,7 @@ import GeoAccent from '../ui/GeoAccent.astro';
       </p>
       <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap" data-reveal>
         <Button href="/contacto?motivo=propuesta#formulario" variant="gold" icon="arrow-right">Solicitar propuesta comercial</Button>
-        <Button href={contact.whatsappHref} variant="outline-light" external>Hablar con un especialista</Button>
+        <Button href={waLink(contact.whatsappQuoteMessage)} variant="outline-light" external>Hablar con un especialista</Button>
       </div>
     </div>
 

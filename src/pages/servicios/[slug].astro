@@ -5,9 +5,11 @@ import PageHero from '../../components/layout/PageHero.astro';
 import Button from '../../components/ui/Button.astro';
 import Icon from '../../components/ui/Icon.astro';
 import Contact from '../../components/home/Contact.astro';
-import { guaranteeNote, contact, site } from '../../data/site';
+import { guaranteeNote, contact, site, waLink } from '../../data/site';
 import { serviceIllustration } from '../../lib/illustrations';
 import Photo from '../../components/ui/Photo.astro';
+import Faq from '../../components/ui/Faq.astro';
+import { faqSchema, serviceFaqs } from '../../lib/faq';
 
 export async function getStaticPaths() {
   const services = await getCollection('servicios');
@@ -26,7 +28,9 @@ const testCols = testCount <= 1 ? 'max-w-2xl' : testCount === 2 ? 'md:grid-cols-
 // Otros servicios, para seguir navegando
 const others = (await getCollection('servicios')).filter((s) => s.id !== service.id).sort((a, b) => a.data.order - b.data.order);
 
-const schema = {
+const faqs = serviceFaqs(d, { isRecruitment, whatsapp: contact.whatsapp });
+
+const serviceSchema = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: d.title,
@@ -36,11 +40,11 @@ const schema = {
 };
 ---
 
-<BaseLayout title={d.seoTitle} description={d.seoDescription} schema={schema}>
+<BaseLayout title={d.seoTitle} description={d.seoDescription} schema={[serviceSchema, faqSchema(faqs)]}>
   <PageHero eyebrow="Servicios" title={d.title} text={d.summary}>
     <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
       <Button href={quoteHref} variant="gold" icon="arrow-right">Solicitar información</Button>
-      <Button href={contact.whatsappHref} variant="outline-light" external>Hablar con un especialista</Button>
+      <Button href={waLink(contact.whatsappQuoteMessage)} variant="outline-light" external>Hablar con un especialista</Button>
     </div>
   </PageHero>
 
@@ -255,6 +259,8 @@ const schema = {
       </ul>
     </div>
   </section>
+
+  <Faq items={faqs} tone="mist" />
 
   <Contact />
 </BaseLayout>

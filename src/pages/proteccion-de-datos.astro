@@ -1,0 +1,107 @@
+---
+/**
+ * Resumen para candidatos de la política de privacidad.
+ * TODO el contenido sale de /politica-de-privacidad (texto aprobado).
+ * Si cambia la política, actualizar también esta página.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import { contact, hirex } from '../data/site';
+import type { IconName } from '../lib/icons';
+
+const shield =
+  'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z';
+const art = `<svg class="shield-draw h-full w-full" viewBox="-2 -1 28 26" preserveAspectRatio="xMidYMid meet" aria-hidden="true" fill="none" stroke="#eecf37" stroke-linecap="round" stroke-linejoin="round">
+  <path class="shield-fill" d="${shield}" fill="#eecf37" stroke="none"/>
+  <path d="${shield}" stroke-width="0.16" style="--d:0s"/>
+  <path d="M8.2 12.2 11 15l5-5.2" stroke-width="0.24" style="--d:1.3s"/>
+</svg>`;
+
+const items: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'file-text',
+    title: 'Qué datos tratamos',
+    text: 'Los necesarios para tu evaluación cuando participas en pruebas psicométricas, polígrafo o estudios socioeconómicos, siempre con tu consentimiento, y la información que nos compartes por WhatsApp, teléfono o correo.',
+  },
+  {
+    icon: 'target',
+    title: 'Para qué los usamos',
+    text: 'Para prestar los servicios de reclutamiento, selección y evaluación, y para enviar los resultados a la empresa que solicitó la evaluación, dentro del proceso de selección.',
+  },
+  {
+    icon: 'users',
+    title: 'Con quién los compartimos',
+    text: 'Con la empresa del proceso en el que participas, solo con la información de ese proceso; con proveedores tecnológicos que nos ayudan a operar, y con autoridades cuando una ley lo exija.',
+  },
+  {
+    icon: 'lock',
+    title: 'Cómo los protegemos',
+    text: 'Usamos conexiones cifradas (HTTPS), protección contra envíos automatizados y acceso restringido a la información de las evaluaciones. Conservamos los datos solo el tiempo necesario.',
+  },
+  {
+    icon: 'briefcase-business',
+    title: 'Tu postulación en HireX',
+    text: 'Las postulaciones a vacantes se hacen en nuestro portal de empleo HireX, que tiene sus propias condiciones y política de privacidad.',
+  },
+  {
+    icon: 'user-check',
+    title: 'Tus derechos',
+    text: `Puedes pedir el acceso, la corrección o la eliminación de tus datos, o retirar tu consentimiento, escribiendo a ${contact.email}. Respondemos en un plazo razonable.`,
+  },
+];
+---
+
+<BaseLayout
+  title="Cómo protegemos tus datos — candidatos"
+  description="Qué datos trata Triángulo cuando participas en un proceso de selección o evaluación, para qué los usa, con quién los comparte y cómo ejercer tus derechos."
+>
+  <PageHero
+    eyebrow="Para candidatos"
+    title="Cómo protegemos"
+    highlight="tus datos."
+    text="Qué pasa con tu información cuando participas en un proceso con Triángulo, explicado de forma sencilla."
+    art={art}
+    artLabel="Escudo dorado que representa la protección de datos"
+  />
+
+  <section class="section bg-white" aria-labelledby="datos-title">
+    <div class="container-brand">
+      <div class="max-w-3xl" data-reveal>
+        <p class="eyebrow text-navy">En resumen</p>
+        <h2 id="datos-title" class="h-section mt-6">
+          Tu información, <span class="underline decoration-gold decoration-[3px] underline-offset-[10px]">con cuidado.</span>
+        </h2>
+        <p class="mt-6 text-lg leading-relaxed text-muted">No vendemos ni alquilamos datos personales a terceros.</p>
+      </div>
+
+      <ul class="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          items.map((it) => (
+            <li class="rounded-[var(--radius-brand)] border border-line p-7 transition-colors duration-300 hover:border-gold" data-reveal>
+              <span class="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-brand)] bg-navy text-gold">
+                <Icon name={it.icon} size={22} />
+              </span>
+              <h3 class="mt-6 text-lg font-extrabold text-navy">{it.title}</h3>
+              <p class="mt-3 leading-relaxed text-muted">{it.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-14 flex flex-col gap-6 rounded-[var(--radius-brand)] bg-mist p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between" data-reveal>
+        <div>
+          <h3 class="text-xl font-extrabold text-navy">¿Tienes una pregunta sobre tus datos?</h3>
+          <p class="mt-2 leading-relaxed text-muted">
+            Escríbenos a <a class="font-semibold text-navy underline" href={`mailto:${contact.email}`}>{contact.email}</a> o consulta el texto completo.
+          </p>
+        </div>
+        <div class="flex flex-col gap-4 sm:flex-row">
+          <Button href="/politica-de-privacidad" variant="navy" icon="arrow-right">Política de privacidad</Button>
+          <Button href={hirex.jobsUrl} variant="outline-dark" icon="arrow-up-right" external>Ver vacantes</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

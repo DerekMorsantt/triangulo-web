@@ -23,9 +23,7 @@ const corners = [
 ];
 ---
 
-<section class="section relative isolate overflow-hidden bg-navy text-white" aria-label="Misión y visión">
-  <canvas class="pointer-events-none absolute inset-0 -z-10 h-full w-full" data-network aria-hidden="true"></canvas>
-
+<section class="section relative isolate overflow-hidden bg-navy text-white" aria-label="Misión y visión" data-mission-vision>
   <div class="container-brand">
     <SectionHeader eyebrow="Misión y visión" title="Lo que nos mueve" highlight="y hacia dónde vamos." tone="dark" />
 
@@ -55,97 +53,115 @@ const corners = [
 
 <script>
   type P = { x: number; y: number; vx: number; vy: number; gold: boolean; phase: number };
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-network]');
-  const ctx = canvas?.getContext('2d');
-  if (canvas && ctx) {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const LINK = 150;
-    let w = 0;
-    let h = 0;
-    let points: P[] = [];
-    let raf = 0;
-    let visible = false;
+  const LINK = 150;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const setup = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.max(24, Math.min(80, Math.round((w * h) / 16000)));
-      points = Array.from({ length: count }, (_, i) => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-        gold: i % 9 === 0,
-        phase: Math.random() * Math.PI * 2,
-      }));
-    };
+function mount(host: HTMLElement) {
+  const cs = getComputedStyle(host);
+  if (cs.position === 'static') host.style.position = 'relative';
+  host.style.isolation = 'isolate';
+  host.style.overflow = 'hidden';
 
-    const draw = (t: number) => {
-      ctx.clearRect(0, 0, w, h);
-      for (let i = 0; i < points.length; i++) {
-        for (let j = i + 1; j < points.length; j++) {
-          const a = points[i];
-          const b = points[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < LINK) {
-            ctx.strokeStyle = `rgba(238,207,55,${(0.22 * (1 - d / LINK)).toFixed(3)})`;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.className = 'pointer-events-none absolute inset-0 -z-10 h-full w-full';
+  host.prepend(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  let w = 0;
+  let h = 0;
+  let points: P[] = [];
+  let raf = 0;
+  let visible = false;
+
+  const setup = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(18, Math.min(80, Math.round((w * h) / 16000)));
+    points = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      gold: i % 9 === 0,
+      phase: Math.random() * Math.PI * 2,
+    }));
+  };
+
+  const draw = (t: number) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 1;
+    for (let i = 0; i < points.length; i++) {
+      for (let j = i + 1; j < points.length; j++) {
+        const a = points[i];
+        const b = points[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < LINK) {
+          ctx.strokeStyle = `rgba(238,207,55,${(0.22 * (1 - d / LINK)).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
         }
       }
-      for (const p of points) {
-        if (p.gold) {
-          ctx.fillStyle = 'rgba(238,207,55,0.15)';
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 9 + 3 * Math.sin(t / 400 + p.phase), 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = p.gold ? '#eecf37' : 'rgba(255,255,255,0.45)';
+    }
+    for (const p of points) {
+      if (p.gold) {
+        ctx.fillStyle = 'rgba(238,207,55,0.15)';
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.gold ? 3 : 1.8, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 9 + 3 * Math.sin(t / 400 + p.phase), 0, Math.PI * 2);
         ctx.fill();
       }
-    };
+      ctx.fillStyle = p.gold ? '#eecf37' : 'rgba(255,255,255,0.45)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.gold ? 3 : 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
 
-    const step = (t: number) => {
-      for (const p of points) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < -20) p.x = w + 20;
-        else if (p.x > w + 20) p.x = -20;
-        if (p.y < -20) p.y = h + 20;
-        else if (p.y > h + 20) p.y = -20;
-      }
-      draw(t);
-      raf = requestAnimationFrame(step);
-    };
-    const start = () => {
-      if (!reduce && visible && !document.hidden && !raf) raf = requestAnimationFrame(step);
-    };
-    const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    };
+  const step = (t: number) => {
+    for (const p of points) {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < -20) p.x = w + 20;
+      else if (p.x > w + 20) p.x = -20;
+      if (p.y < -20) p.y = h + 20;
+      else if (p.y > h + 20) p.y = -20;
+    }
+    draw(t);
+    raf = requestAnimationFrame(step);
+  };
+  const start = () => {
+    if (!reduce && visible && !document.hidden && !raf) raf = requestAnimationFrame(step);
+  };
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
 
+  setup();
+  draw(0);
+  let lastW = w;
+  new ResizeObserver(() => {
+    // Solo se rehace si cambia el ancho (en el celular la barra del navegador cambia el alto al hacer scroll)
+    if (canvas.clientWidth === lastW && points.length) return;
+    lastW = canvas.clientWidth;
     setup();
     draw(0);
-    new ResizeObserver(() => {
-      setup();
-      draw(0);
-    }).observe(canvas);
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) start();
-      else stop();
-    }).observe(canvas);
-    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-  }
+  }).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) start();
+    else stop();
+  }).observe(host);
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+}
+
+  const host = document.querySelector<HTMLElement>('[data-mission-vision]');
+  if (host) mount(host);
 </script>

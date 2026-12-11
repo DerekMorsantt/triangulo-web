@@ -527,3 +527,140 @@
     animation-delay: var(--d), calc(var(--d) + 1.8s);
   }
 }
+
+
+/* Burbuja del botón de WhatsApp (src/components/layout/WhatsAppFab.astro) */
+.wa-tip {
+  opacity: 0;
+  transform: translateX(8px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+.wa-fab:hover .wa-tip,
+.wa-fab:focus-within .wa-tip,
+.wa-fab.is-tip .wa-tip {
+  opacity: 1;
+  transform: none;
+}
+
+/* Preguntas frecuentes: apertura suave donde el navegador lo permite */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .faq {
+      interpolate-size: allow-keywords;
+    }
+    .faq::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 0.35s ease,
+        content-visibility 0.35s allow-discrete;
+    }
+    .faq[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+/* Formulario por pasos (src/components/forms/ContactForm.astro) */
+.contact-form.is-stepped .form-step {
+  display: none;
+  margin-top: 0;
+}
+.contact-form.is-stepped .form-step.is-active {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact-form.is-stepped .form-step.is-active {
+    animation: form-step-in 0.35s ease both;
+  }
+}
+@keyframes form-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+.form-dot.is-current {
+  border-color: var(--color-gold);
+  color: var(--color-navy);
+}
+.form-dot.is-done {
+  border-color: var(--color-gold);
+  background: var(--color-gold);
+  color: var(--color-navy);
+}
+.service-option:has(input:checked) {
+  border-color: var(--color-gold);
+  background: color-mix(in srgb, var(--color-gold) 14%, white);
+}
+.service-option:has(input:checked) .service-ico {
+  background: var(--color-gold);
+  color: var(--color-navy);
+}
+.service-option:has(input:focus-visible) {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
+/* Servicios: al pasar el mouse aparece una línea dorada y el ícono se dibuja */
+.svc-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.svc-row:hover::after,
+.svc-row:focus-visible::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .svc-row:hover .svc-ico svg > *,
+  .svc-row:focus-visible .svc-ico svg > * {
+    stroke-dasharray: 80;
+    animation: svc-draw 0.8s ease both;
+  }
+}
+@keyframes svc-draw {
+  from {
+    stroke-dashoffset: 80;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Escudo de /proteccion-de-datos: se dibuja solo al entrar */
+.shield-draw path:not(.shield-fill) {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+.shield-draw .shield-fill {
+  opacity: 0.06;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shield-draw path:not(.shield-fill) {
+    animation: shield-draw 2s cubic-bezier(0.4, 0, 0.2, 1) both;
+    animation-delay: var(--d);
+  }
+  .shield-draw .shield-fill {
+    animation: shield-fill 1s ease 1.6s both;
+  }
+}
+@keyframes shield-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes shield-fill {
+  from {
+    opacity: 0;
+  }
+}

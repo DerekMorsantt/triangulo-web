@@ -19,20 +19,20 @@ const services = (await getCollection('servicios')).sort((a, b) => a.data.order 
     <ol class="mt-16 border-t border-navy/15">
       {
         services.map((s, i) => (
-          <li class="group border-b border-navy/15" data-reveal>
+          <li class="border-b border-navy/15" data-reveal>
             <a
               href={`/servicios/${s.id}`}
-              class="grid grid-cols-[auto_1fr_auto] items-start gap-5 py-8 transition-colors sm:gap-8 lg:grid-cols-[4rem_3rem_minmax(0,22rem)_1fr_auto] lg:items-center lg:py-9"
+              class="group svc-row relative grid grid-cols-[auto_1fr_auto] items-start gap-5 py-8 transition-colors sm:gap-8 lg:grid-cols-[4rem_3rem_minmax(0,22rem)_1fr_auto] lg:items-center lg:py-9"
             >
               <span class="hidden text-sm font-bold text-muted-strong tabular-nums lg:block">0{i + 1}</span>
-              <span class="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-brand)] bg-navy text-gold transition-transform duration-300 group-hover:scale-110">
+              <span class="svc-ico inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-brand)] bg-navy text-gold transition-[transform,background-color,color] duration-300 group-hover:scale-110 group-hover:bg-gold group-hover:text-navy group-focus-visible:bg-gold group-focus-visible:text-navy">
                 <Icon name={s.data.icon} size={22} />
               </span>
               <span class="lg:contents">
-                <span class="block text-xl font-extrabold tracking-tight text-navy sm:text-2xl">{s.data.title}</span>
+                <span class="block text-xl font-extrabold tracking-tight text-navy transition-transform duration-300 group-hover:translate-x-1.5 sm:text-2xl">{s.data.title}</span>
                 <span class="mt-2 block leading-relaxed text-muted-strong lg:mt-0">{s.data.summary}</span>
               </span>
-              <span class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-navy/20 text-navy transition-colors duration-300 group-hover:border-navy group-hover:bg-navy group-hover:text-gold">
+              <span class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-navy/20 text-navy transition-colors duration-300 group-hover:border-gold group-hover:bg-gold group-hover:text-navy">
                 <Icon name="arrow-up-right" size={18} />
                 <span class="sr-only">Ver {s.data.title}</span>
               </span>

@@ -1,15 +1,54 @@
 ---
-import { contact } from '../../data/site';
+/**
+ * Botón flotante de WhatsApp (celular y computadora).
+ * El mensaje ya viene escrito según la página:
+ *  - Vacantes → "busco empleo"
+ *  - Empresas, Servicios y Contacto → "quiero cotizar"
+ *  - Resto → mensaje general
+ * Una burbuja con la invitación aparece una vez por visita y al pasar el mouse.
+ */
+import { contact, waLink } from '../../data/site';
 import Icon from '../ui/Icon.astro';
-const href = `${contact.whatsappHref}?text=${encodeURIComponent(contact.whatsappMessage)}`;
+
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const isJobs = path.startsWith('/vacantes');
+const isQuote = ['/empresas', '/servicios', '/contacto'].some((p) => path.startsWith(p));
+const message = isJobs ? contact.whatsappJobsMessage : isQuote ? contact.whatsappQuoteMessage : contact.whatsappMessage;
+const tip = isJobs ? '¿Buscas empleo? Escríbenos' : isQuote ? '¿Quieres cotizar un proceso?' : '¿Tienes dudas? Escríbenos';
 ---
 
-<!-- Acceso directo a WhatsApp: visible en móvil y tablet -->
-<a
-  href={href}
-  target="_blank"
-  rel="noopener noreferrer"
-  class="fixed right-4 bottom-4 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-gold text-navy shadow-[0_8px_24px_-8px_rgba(11,32,53,0.55)] transition-transform hover:scale-105 lg:hidden"
->
-  <Icon name="message-circle" size={26} strokeWidth={2} label={`Escribir por WhatsApp al ${contact.whatsapp}`} />
-</a>
+<div class="wa-fab fixed right-4 bottom-4 z-40 flex items-center gap-3 lg:right-6 lg:bottom-6">
+  <span class="wa-tip pointer-events-none hidden rounded-xl rounded-br-sm bg-navy px-4 py-2.5 text-sm font-bold text-white shadow-[0_12px_30px_-10px_rgba(11,32,53,0.6)] sm:block" aria-hidden="true">
+    {tip}
+  </span>
+  <a
+    href={waLink(message)}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-navy shadow-[0_8px_24px_-8px_rgba(11,32,53,0.55)] transition-transform hover:scale-105"
+  >
+    <Icon name="message-circle" size={26} strokeWidth={2} label={`${tip} WhatsApp ${contact.whatsapp}`} />
+  </a>
+</div>
+
+<script>
+  // La burbuja se muestra sola una vez por visita (a los 4 s, durante 6 s)
+  const fab = document.querySelector<HTMLElement>('.wa-fab');
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem('wa-tip') === '1';
+  } catch {
+    /* almacenamiento no disponible */
+  }
+  if (fab && !seen) {
+    setTimeout(() => {
+      fab.classList.add('is-tip');
+      try {
+        sessionStorage.setItem('wa-tip', '1');
+      } catch {
+        /* sin almacenamiento */
+      }
+      setTimeout(() => fab.classList.remove('is-tip'), 6000);
+    }, 4000);
+  }
+</script>

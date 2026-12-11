@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/layout/PageHero.astro';
 import Button from '../components/ui/Button.astro';
 import Jobs from '../components/home/Jobs.astro';
+import Icon from '../components/ui/Icon.astro';
 import { hirex } from '../data/site';
 ---
 
@@ -16,4 +17,18 @@ import { hirex } from '../data/site';
     </div>
   </PageHero>
   <Jobs />
+
+  <!-- Aviso de protección de datos para candidatos -->
+  <section class="bg-white py-12 sm:py-14" aria-label="Protección de datos">
+    <div class="container-brand">
+      <a href="/proteccion-de-datos" class="group flex flex-col gap-5 rounded-[var(--radius-brand)] border border-line p-6 transition-colors hover:border-gold sm:flex-row sm:items-center sm:p-8">
+        <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-brand)] bg-navy text-gold"><Icon name="shield-check" size={24} /></span>
+        <span class="flex-1">
+          <span class="block text-lg font-extrabold text-navy">¿Qué pasa con tu CV y tus pruebas?</span>
+          <span class="mt-1 block leading-relaxed text-muted">Te explicamos cómo protegemos tus datos durante el proceso.</span>
+        </span>
+        <span class="inline-flex items-center gap-2 font-bold text-navy group-hover:underline">Ver cómo <Icon name="arrow-right" size={18} /></span>
+      </a>
+    </div>
+  </section>
 </BaseLayout>

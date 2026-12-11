@@ -1,9 +1,10 @@
 ---
 /**
- * Formulario comercial.
- * - Validación en el navegador (accesible) + validación real en el servidor
- *   (functions/api/contact.ts).
- * - Antispam: Cloudflare Turnstile + campo trampa (honeypot).
+ * Formulario comercial en 3 pasos: servicio → vacante → contacto.
+ * - Sin JavaScript se ven los tres pasos juntos y funciona igual.
+ * - Validación en el navegador (accesible, paso por paso) + validación real en
+ *   el servidor (functions/api/contact.ts).
+ * - Antispam: Cloudflare Turnstile (se dibuja al llegar al paso 3) + campo trampa.
  * - Si falta configurar Turnstile o el servicio de correo, el formulario lo
  *   indica claramente: NO se simula el envío.
  */
@@ -13,6 +14,7 @@ import Icon from '../ui/Icon.astro';
 
 const services = (await getCollection('servicios')).sort((a, b) => a.data.order - b.data.order);
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const steps = ['Servicio', 'Vacante', 'Contacto'];
 ---
 
 <form id="formulario" class="contact-form" action="/api/contact" method="post" novalidate data-sitekey={siteKey}>
@@ -28,68 +30,128 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     )
   }
 
-  <div class="grid gap-5 sm:grid-cols-2">
-    <div>
-      <label for="cf-name" class="field-label">Nombre completo</label>
-      <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="3" maxlength="120" class="field-input" aria-describedby="cf-name-err" />
-      <p id="cf-name-err" class="field-error" hidden></p>
+  <!-- Avance (solo con JavaScript) -->
+  <ol class="form-progress mb-8 hidden min-w-0 items-center gap-2 sm:gap-3" aria-label="Pasos del formulario">
+    {
+      steps.map((s, i) => (
+        <li class={`flex items-center gap-2 sm:gap-3 ${i < steps.length - 1 ? 'flex-1' : ''}`} data-progress={i}>
+          <span class="form-dot inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-line text-sm font-extrabold text-muted transition-colors duration-300">
+            {i + 1}
+          </span>
+          <span class="form-dot-label hidden text-sm font-bold text-muted transition-colors duration-300 sm:inline">{s}</span>
+          {i < steps.length - 1 && (
+            <span class="relative h-[3px] min-w-4 flex-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
+              <span class="form-bar absolute inset-0 origin-left scale-x-0 rounded-full bg-gold transition-transform duration-500" />
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+
+  <!-- Paso 1: servicio -->
+  <fieldset class="form-step" data-step="0">
+    <legend class="text-xl font-extrabold text-navy">¿Qué servicio necesitas?</legend>
+    <div class="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-describedby="cf-service-err">
+      {
+        [...services.map((s) => ({ value: s.data.title, slug: s.id, icon: s.data.icon })), { value: 'Otro', slug: 'otro', icon: 'puzzle' as const }].map((o) => (
+          <label class="service-option flex cursor-pointer items-center gap-3 rounded-[var(--radius-brand)] border-[1.5px] border-line bg-white p-4 font-bold text-navy transition-colors duration-200 hover:border-navy/40">
+            <input type="radio" name="service" value={o.value} data-slug={o.slug} required class="sr-only" />
+            <span class="service-ico inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-brand)] bg-navy text-gold transition-colors duration-200">
+              <Icon name={o.icon} size={20} />
+            </span>
+            {o.value}
+          </label>
+        ))
+      }
     </div>
-    <div>
-      <label for="cf-company" class="field-label">Nombre de la empresa</label>
-      <input id="cf-company" name="company" type="text" autocomplete="organization" required minlength="2" maxlength="120" class="field-input" aria-describedby="cf-company-err" />
-      <p id="cf-company-err" class="field-error" hidden></p>
-    </div>
-    <div>
-      <label for="cf-email" class="field-label">Correo electrónico</label>
-      <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="160" class="field-input" aria-describedby="cf-email-err" />
-      <p id="cf-email-err" class="field-error" hidden></p>
-    </div>
-    <div>
-      <label for="cf-phone" class="field-label">Número de teléfono</label>
-      <input id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9+\-\s\(\)]{8,20}" class="field-input" aria-describedby="cf-phone-err" />
-      <p id="cf-phone-err" class="field-error" hidden></p>
-    </div>
-    <div class="sm:col-span-2">
-      <label for="cf-service" class="field-label">Servicio de interés</label>
-      <div class="relative">
-        <select id="cf-service" name="service" required class="field-input appearance-none pr-12" aria-describedby="cf-service-err">
-          <option value="">Selecciona una opción</option>
-          {services.map((s) => <option value={s.data.title} data-slug={s.id}>{s.data.title}</option>)}
-          <option value="Otro">Otro</option>
-        </select>
-        <svg class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-navy" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    <p id="cf-service-err" class="field-error" hidden></p>
+  </fieldset>
+
+  <!-- Paso 2: la vacante -->
+  <fieldset class="form-step mt-10" data-step="1">
+    <legend class="text-xl font-extrabold text-navy">Cuéntanos de la vacante</legend>
+    <div class="mt-5 grid gap-5 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <label for="cf-position" class="field-label">Puesto <span class="font-normal text-muted">(opcional)</span></label>
+        <input id="cf-position" name="position" type="text" maxlength="120" class="field-input" placeholder="Ej.: ejecutivo de ventas" aria-describedby="cf-position-err" />
+        <p id="cf-position-err" class="field-error" hidden></p>
       </div>
-      <p id="cf-service-err" class="field-error" hidden></p>
+      <div>
+        <label for="cf-vacancies" class="field-label">Número de personas <span class="font-normal text-muted">(opcional)</span></label>
+        <input id="cf-vacancies" name="vacancies" type="number" inputmode="numeric" min="1" max="9999" class="field-input" aria-describedby="cf-vacancies-err" />
+        <p id="cf-vacancies-err" class="field-error" hidden></p>
+      </div>
+      <div>
+        <label for="cf-location" class="field-label">Ubicación <span class="font-normal text-muted">(opcional)</span></label>
+        <input id="cf-location" name="location" type="text" maxlength="120" class="field-input" placeholder="Ej.: Ciudad de Guatemala" />
+      </div>
+      <div class="sm:col-span-2">
+        <label for="cf-message" class="field-label">Comentarios</label>
+        <textarea id="cf-message" name="message" rows="4" maxlength="2000" class="field-input resize-y" placeholder="Requisitos, fecha en que necesitas a la persona u otra información útil." aria-describedby="cf-message-err"></textarea>
+        <p id="cf-message-err" class="field-error" hidden></p>
+      </div>
     </div>
-    <div class="sm:col-span-2">
-      <label for="cf-message" class="field-label">Mensaje</label>
-      <textarea id="cf-message" name="message" rows="5" required minlength="10" maxlength="2000" class="field-input resize-y" placeholder="Cuéntanos qué perfil necesitas o en qué podemos ayudarte." aria-describedby="cf-message-err"></textarea>
-      <p id="cf-message-err" class="field-error" hidden></p>
+  </fieldset>
+
+  <!-- Paso 3: contacto -->
+  <fieldset class="form-step mt-10" data-step="2">
+    <legend class="text-xl font-extrabold text-navy">¿Cómo te contactamos?</legend>
+    <div class="mt-5 grid gap-5 sm:grid-cols-2">
+      <div>
+        <label for="cf-name" class="field-label">Nombre completo</label>
+        <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="3" maxlength="120" class="field-input" aria-describedby="cf-name-err" />
+        <p id="cf-name-err" class="field-error" hidden></p>
+      </div>
+      <div>
+        <label for="cf-company" class="field-label">Nombre de la empresa</label>
+        <input id="cf-company" name="company" type="text" autocomplete="organization" required minlength="2" maxlength="120" class="field-input" aria-describedby="cf-company-err" />
+        <p id="cf-company-err" class="field-error" hidden></p>
+      </div>
+      <div>
+        <label for="cf-email" class="field-label">Correo electrónico</label>
+        <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="160" class="field-input" aria-describedby="cf-email-err" />
+        <p id="cf-email-err" class="field-error" hidden></p>
+      </div>
+      <div>
+        <label for="cf-phone" class="field-label">Número de teléfono</label>
+        <input id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9+\-\s\(\)]{8,20}" class="field-input" aria-describedby="cf-phone-err" />
+        <p id="cf-phone-err" class="field-error" hidden></p>
+      </div>
+
+      <!-- Campo trampa contra bots: invisible para personas -->
+      <div class="absolute -left-[9999px]" aria-hidden="true">
+        <label for="cf-website">No llenar este campo</label>
+        <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <!-- Momento en que se abrió el formulario (los bots envían en menos de 3 s) -->
+      <input type="hidden" name="started_at" value="" />
+
+      <div class="sm:col-span-2">
+        <label class="flex items-start gap-3 text-sm leading-relaxed text-muted">
+          <input id="cf-privacy" name="privacy" type="checkbox" value="yes" required class="mt-0.5 h-5 w-5 shrink-0 accent-navy" aria-describedby="cf-privacy-err" />
+          <span>
+            Acepto la <a href="/politica-de-privacidad" class="font-semibold text-navy underline" target="_blank">política de privacidad</a> y autorizo el uso de mis datos para responder a esta solicitud.
+          </span>
+        </label>
+        <p id="cf-privacy-err" class="field-error" hidden></p>
+      </div>
+
+      {siteKey && <div class="sm:col-span-2"><div class="cf-turnstile" data-sitekey={siteKey}></div></div>}
     </div>
+  </fieldset>
 
-    <!-- Campo trampa contra bots: invisible para personas -->
-    <div class="absolute -left-[9999px]" aria-hidden="true">
-      <label for="cf-website">No llenar este campo</label>
-      <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-    </div>
-    <!-- Momento en que se abrió el formulario (los bots envían en menos de 3 s) -->
-    <input type="hidden" name="started_at" value="" />
-
-    <div class="sm:col-span-2">
-      <label class="flex items-start gap-3 text-sm leading-relaxed text-muted">
-        <input id="cf-privacy" name="privacy" type="checkbox" value="yes" required class="mt-0.5 h-5 w-5 shrink-0 accent-navy" aria-describedby="cf-privacy-err" />
-        <span>
-          Acepto la <a href="/politica-de-privacidad" class="font-semibold text-navy underline" target="_blank">política de privacidad</a> y autorizo el uso de mis datos para responder a esta solicitud.
-        </span>
-      </label>
-      <p id="cf-privacy-err" class="field-error" hidden></p>
-    </div>
-
-    {siteKey && <div class="sm:col-span-2"><div class="cf-turnstile" data-sitekey={siteKey} data-language="es" data-theme="light"></div></div>}
-  </div>
-
-  <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-    <button type="submit" class="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[var(--radius-brand)] bg-navy px-7 font-bold text-white transition-colors hover:bg-navy-deep disabled:cursor-wait disabled:opacity-60">
+  <div class="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <button type="button" class="form-back hidden min-h-12 items-center justify-center gap-2 font-bold text-navy hover:underline">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+      Atrás
+    </button>
+    <span class="form-count hidden text-sm font-bold text-muted" aria-live="polite"></span>
+    <button type="button" class="form-next hidden min-h-12 items-center justify-center gap-2.5 rounded-[var(--radius-brand)] bg-gold px-7 font-bold text-navy transition-colors hover:bg-gold/85">
+      Siguiente
+      <Icon name="arrow-right" size={18} />
+    </button>
+    <button type="submit" class="form-submit inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[var(--radius-brand)] bg-navy px-7 font-bold text-white transition-colors hover:bg-navy-deep disabled:cursor-wait disabled:opacity-60">
       <span class="submit-label">Enviar solicitud</span>
       <Icon name="arrow-right" size={18} />
     </button>
@@ -98,92 +160,186 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
   <div class="form-status mt-6" role="status" aria-live="polite" tabindex="-1"></div>
 </form>
 
-{siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+{siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
 
 <script>
   const form = document.querySelector<HTMLFormElement>('form.contact-form');
-  const startedAt = form?.querySelector<HTMLInputElement>('input[name="started_at"]');
-  if (startedAt) startedAt.value = String(Date.now());
 
-  const messages: Record<string, string> = {
-    name: 'Escribe tu nombre completo.',
-    company: 'Escribe el nombre de tu empresa.',
-    email: 'Escribe un correo electrónico válido.',
-    phone: 'Escribe un número de teléfono válido (mínimo 8 dígitos).',
-    service: 'Selecciona un servicio.',
-    message: 'Cuéntanos brevemente lo que necesitas (mínimo 10 caracteres).',
-    privacy: 'Debes aceptar la política de privacidad.',
-  };
+  if (form) {
+    const startedAt = form.querySelector<HTMLInputElement>('input[name="started_at"]');
+    if (startedAt) startedAt.value = String(Date.now());
 
-  function showStatus(type: 'ok' | 'error' | 'pending', text: string) {
-    const box = form!.querySelector<HTMLElement>('.form-status')!;
-    const styles = {
-      ok: 'border-emerald-700/30 bg-emerald-50 text-emerald-900',
-      error: 'border-red-700/30 bg-red-50 text-red-900',
-      pending: 'border-navy/30 bg-mist text-navy',
+    const stepsEls = [...form.querySelectorAll<HTMLFieldSetElement>('.form-step')];
+    const progress = form.querySelector<HTMLElement>('.form-progress')!;
+    const back = form.querySelector<HTMLButtonElement>('.form-back')!;
+    const next = form.querySelector<HTMLButtonElement>('.form-next')!;
+    const submit = form.querySelector<HTMLButtonElement>('.form-submit')!;
+    const count = form.querySelector<HTMLElement>('.form-count')!;
+    let step = 0;
+
+    // Campos que se revisan en cada paso
+    const stepFields: string[][] = [['service'], ['position', 'vacancies', 'message'], ['name', 'company', 'email', 'phone', 'privacy']];
+    const messages: Record<string, string> = {
+      service: 'Selecciona un servicio.',
+      position: 'Escribe el puesto o cuéntanos en comentarios lo que necesitas.',
+      vacancies: 'Escribe un número entre 1 y 9999.',
+      message: 'Escribe al menos 10 caracteres.',
+      name: 'Escribe tu nombre completo.',
+      company: 'Escribe el nombre de tu empresa.',
+      email: 'Escribe un correo electrónico válido.',
+      phone: 'Escribe un número de teléfono válido (mínimo 8 dígitos).',
+      privacy: 'Debes aceptar la política de privacidad.',
     };
-    box.className = `form-status mt-6 rounded-[var(--radius-brand)] border p-4 text-sm leading-relaxed ${styles[type]}`;
-    box.textContent = text;
-    box.focus();
-  }
+    const val = (name: string) => ((form.elements.namedItem(name) as HTMLInputElement | null)?.value ?? '').trim();
 
-  function validate(): boolean {
-    let firstInvalid: HTMLElement | null = null;
-    for (const name of Object.keys(messages)) {
-      const el = form!.elements.namedItem(name) as HTMLInputElement | null;
-      if (!el) continue;
-      const err = document.getElementById(`cf-${name}-err`);
-      const valid = el.type === 'checkbox' ? el.checked : el.checkValidity() && el.value.trim() !== '';
-      el.setAttribute('aria-invalid', String(!valid));
-      if (err) {
-        err.hidden = valid;
-        err.textContent = valid ? '' : messages[name];
+    function isValid(name: string): boolean {
+      const el = form!.elements.namedItem(name);
+      if (name === 'service') return val('service') !== '';
+      // Puesto o comentarios: al menos uno de los dos
+      if (name === 'position') return val('position').length >= 2 || val('message').length >= 10;
+      if (name === 'message') return val('message') === '' || val('message').length >= 10;
+      if (el instanceof HTMLInputElement && el.type === 'checkbox') return el.checked;
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return el.checkValidity() && (!el.required || el.value.trim() !== '');
+      return true;
+    }
+
+    function validate(names: string[]): boolean {
+      let first: HTMLElement | null = null;
+      for (const name of names) {
+        const ok = isValid(name);
+        const el = form!.elements.namedItem(name);
+        const target = el instanceof RadioNodeList ? (el[0] as HTMLElement) : (el as HTMLElement | null);
+        if (!(el instanceof RadioNodeList)) target?.setAttribute('aria-invalid', String(!ok));
+        const err = document.getElementById(`cf-${name}-err`);
+        if (err) {
+          err.hidden = ok;
+          err.textContent = ok ? '' : messages[name];
+        }
+        if (!ok && !first) first = target;
       }
-      if (!valid && !firstInvalid) firstInvalid = el;
-    }
-    firstInvalid?.focus();
-    return !firstInvalid;
-  }
-
-  // Preselecciona según el enlace
-  // y por servicio (?servicio=poligrafia), desde las páginas de cada servicio.
-  const params = new URLSearchParams(location.search);
-  const select = form?.elements.namedItem('service') as HTMLSelectElement | null;
-  if (select) {
-    const slug = params.get('servicio');
-    const opt = slug ? select.querySelector<HTMLOptionElement>(`option[data-slug="${CSS.escape(slug)}"]`) : null;
-    if (opt) select.value = opt.value;
-  }
-
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-
-    if (!form.dataset.sitekey) {
-      showStatus('pending', 'El envío en línea aún no está configurado. Tu mensaje no se ha enviado: escríbenos a reclutamiento@triangulo.com.gt o por WhatsApp al 5514-7814.');
-      return;
+      first?.focus();
+      return !first;
     }
 
-    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    const label = btn.querySelector('.submit-label')!;
-    btn.disabled = true;
-    label.textContent = 'Enviando…';
-
-    try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string };
-      if (res.ok && data.ok) {
-        form.reset();
-        showStatus('ok', '¡Gracias! Recibimos tu solicitud. Un especialista te contactará pronto.');
-      } else {
-        showStatus(res.status === 503 ? 'pending' : 'error', data.message ?? 'No pudimos enviar tu solicitud. Inténtalo de nuevo o escríbenos por correo.');
+    // Turnstile se dibuja cuando el paso 3 está visible
+    let widgetId: string | undefined;
+    function renderTurnstile() {
+      const box = form!.querySelector<HTMLElement>('.cf-turnstile');
+      if (!box || widgetId !== undefined) return;
+      const ts = (window as any).turnstile;
+      if (!ts) {
+        setTimeout(renderTurnstile, 300);
+        return;
       }
-    } catch {
-      showStatus('error', 'Hubo un problema de conexión. Inténtalo de nuevo en unos segundos.');
-    } finally {
-      btn.disabled = false;
-      label.textContent = 'Enviar solicitud';
-      (window as any).turnstile?.reset();
+      widgetId = ts.render(box, { sitekey: form!.dataset.sitekey, language: 'es', theme: 'light' });
     }
-  });
+
+    function show(i: number, focus = true) {
+      step = i;
+      stepsEls.forEach((el, n) => el.classList.toggle('is-active', n === i));
+      progress.querySelectorAll<HTMLElement>('[data-progress]').forEach((li, n) => {
+        const dot = li.querySelector<HTMLElement>('.form-dot')!;
+        dot.textContent = n < i ? '✓' : String(n + 1);
+        dot.classList.toggle('is-done', n < i);
+        dot.classList.toggle('is-current', n === i);
+        li.querySelector<HTMLElement>('.form-dot-label')!.classList.toggle('text-navy', n <= i);
+        li.querySelector<HTMLElement>('.form-bar')?.classList.toggle('scale-x-100', n < i);
+        if (n === i) li.setAttribute('aria-current', 'step');
+        else li.removeAttribute('aria-current');
+      });
+      back.classList.toggle('invisible', i === 0);
+      next.hidden = i === stepsEls.length - 1;
+      submit.hidden = i !== stepsEls.length - 1;
+      count.textContent = `Paso ${i + 1} de ${stepsEls.length}`;
+      if (i === stepsEls.length - 1) renderTurnstile();
+      if (focus) stepsEls[i].querySelector<HTMLElement>('input:not([type=hidden]):not([tabindex="-1"]), textarea')?.focus({ preventScroll: true });
+    }
+
+    // Modo por pasos (sin JavaScript se ven los tres pasos juntos)
+    form.classList.add('is-stepped');
+    [progress, back, next, count].forEach((el) => el.classList.remove('hidden'));
+    [progress, back, next].forEach((el) => el.classList.add('flex'));
+    show(0, false);
+
+    next.addEventListener('click', () => {
+      if (validate(stepFields[step])) {
+        show(step + 1);
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    back.addEventListener('click', () => show(Math.max(0, step - 1)));
+
+    // Al elegir un servicio se pasa solo al siguiente paso
+    form.querySelectorAll<HTMLInputElement>('input[name="service"]').forEach((r) =>
+      r.addEventListener('change', () => {
+        validate(['service']);
+        setTimeout(() => step === 0 && show(1), 250);
+      }),
+    );
+
+    // Preselecciona el servicio desde las páginas de cada servicio (?servicio=poligrafia)
+    const slug = new URLSearchParams(location.search).get('servicio');
+    const pre = slug ? form.querySelector<HTMLInputElement>(`input[name="service"][data-slug="${CSS.escape(slug)}"]`) : null;
+    if (pre) {
+      pre.checked = true;
+      show(1, false);
+    }
+
+    function showStatus(type: 'ok' | 'error' | 'pending', text: string) {
+      const box = form!.querySelector<HTMLElement>('.form-status')!;
+      const styles = {
+        ok: 'border-emerald-700/30 bg-emerald-50 text-emerald-900',
+        error: 'border-red-700/30 bg-red-50 text-red-900',
+        pending: 'border-navy/30 bg-mist text-navy',
+      };
+      box.className = `form-status mt-6 rounded-[var(--radius-brand)] border p-4 text-sm leading-relaxed ${styles[type]}`;
+      box.textContent = text;
+      box.focus();
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // Enter en los pasos 1 y 2 avanza en lugar de enviar
+      if (step < stepsEls.length - 1) {
+        next.click();
+        return;
+      }
+      for (let i = 0; i < stepFields.length; i++) {
+        if (!stepFields[i].every(isValid)) {
+          show(i);
+          validate(stepFields[i]);
+          return;
+        }
+      }
+      validate(stepFields[2]);
+
+      if (!form.dataset.sitekey) {
+        showStatus('pending', 'El envío en línea aún no está configurado. Tu mensaje no se ha enviado: escríbenos a reclutamiento@triangulo.com.gt o por WhatsApp al 5514-7814.');
+        return;
+      }
+
+      const label = submit.querySelector('.submit-label')!;
+      submit.disabled = true;
+      label.textContent = 'Enviando…';
+
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string };
+        if (res.ok && data.ok) {
+          form.reset();
+          if (startedAt) startedAt.value = String(Date.now());
+          show(0, false);
+          showStatus('ok', '¡Gracias! Recibimos tu solicitud. Un especialista te contactará pronto.');
+        } else {
+          showStatus(res.status === 503 ? 'pending' : 'error', data.message ?? 'No pudimos enviar tu solicitud. Inténtalo de nuevo o escríbenos por correo.');
+        }
+      } catch {
+        showStatus('error', 'Hubo un problema de conexión. Inténtalo de nuevo en unos segundos.');
+      } finally {
+        submit.disabled = false;
+        label.textContent = 'Enviar solicitud';
+        if (widgetId !== undefined) (window as any).turnstile?.reset(widgetId);
+      }
+    });
+  }
 </script>
