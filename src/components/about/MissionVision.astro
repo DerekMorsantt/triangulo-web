@@ -1,0 +1,151 @@
+---
+/**
+ * Misión y visión (página Nosotros).
+ * Fondo: red de puntos que se mueven despacio y se unen con líneas doradas
+ * (canvas, sin librerías). Solo se anima mientras la sección está en
+ * pantalla; si la persona pidió reducir el movimiento se dibuja una vez, quieta.
+ * Los textos van justificados, con división silábica en español.
+ */
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+import { missionVision } from '../../data/site';
+import type { IconName } from '../../lib/icons';
+
+const items: { icon: IconName; label: string; text: string; wide: boolean }[] = [
+  { icon: 'target', label: 'Misión', text: missionVision.mission, wide: true },
+  { icon: 'eye', label: 'Visión', text: missionVision.vision, wide: false },
+];
+const corners = [
+  'left-0 top-0 border-l-2 border-t-2',
+  'right-0 top-0 border-r-2 border-t-2',
+  'left-0 bottom-0 border-l-2 border-b-2',
+  'right-0 bottom-0 border-r-2 border-b-2',
+];
+---
+
+<section class="section relative isolate overflow-hidden bg-navy text-white" aria-label="Misión y visión">
+  <canvas class="pointer-events-none absolute inset-0 -z-10 h-full w-full" data-network aria-hidden="true"></canvas>
+
+  <div class="container-brand">
+    <SectionHeader eyebrow="Misión y visión" title="Lo que nos mueve" highlight="y hacia dónde vamos." tone="dark" />
+
+    <div class="mt-12 grid items-start gap-6 lg:grid-cols-[1.2fr_1fr] lg:gap-8">
+      {
+        items.map((item) => (
+          <article class="relative border border-gold/20 bg-navy-deep/75 p-7 backdrop-blur-[4px] sm:p-9" data-reveal>
+            {corners.map((c) => (
+              <span class={`pointer-events-none absolute h-5 w-5 border-gold ${c}`} aria-hidden="true" />
+            ))}
+            <h3 class="flex items-center gap-3 font-mono text-sm font-semibold tracking-[0.18em] text-gold uppercase">
+              <Icon name={item.icon} size={20} />
+              {item.label}
+            </h3>
+            <p
+              lang="es"
+              class={`mt-5 text-justify hyphens-auto leading-relaxed ${item.wide ? 'text-base text-white/85 sm:text-[1.05rem]' : 'text-lg font-semibold text-white sm:text-xl'}`}
+            >
+              {item.text}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  type P = { x: number; y: number; vx: number; vy: number; gold: boolean; phase: number };
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-network]');
+  const ctx = canvas?.getContext('2d');
+  if (canvas && ctx) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const LINK = 150;
+    let w = 0;
+    let h = 0;
+    let points: P[] = [];
+    let raf = 0;
+    let visible = false;
+
+    const setup = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.max(24, Math.min(80, Math.round((w * h) / 16000)));
+      points = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        gold: i % 9 === 0,
+        phase: Math.random() * Math.PI * 2,
+      }));
+    };
+
+    const draw = (t: number) => {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < points.length; i++) {
+        for (let j = i + 1; j < points.length; j++) {
+          const a = points[i];
+          const b = points[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < LINK) {
+            ctx.strokeStyle = `rgba(238,207,55,${(0.22 * (1 - d / LINK)).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      for (const p of points) {
+        if (p.gold) {
+          ctx.fillStyle = 'rgba(238,207,55,0.15)';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 9 + 3 * Math.sin(t / 400 + p.phase), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = p.gold ? '#eecf37' : 'rgba(255,255,255,0.45)';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.gold ? 3 : 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const step = (t: number) => {
+      for (const p of points) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < -20) p.x = w + 20;
+        else if (p.x > w + 20) p.x = -20;
+        if (p.y < -20) p.y = h + 20;
+        else if (p.y > h + 20) p.y = -20;
+      }
+      draw(t);
+      raf = requestAnimationFrame(step);
+    };
+    const start = () => {
+      if (!reduce && visible && !document.hidden && !raf) raf = requestAnimationFrame(step);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    setup();
+    draw(0);
+    new ResizeObserver(() => {
+      setup();
+      draw(0);
+    }).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+      else stop();
+    }).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  }
+</script>

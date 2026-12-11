@@ -166,6 +166,14 @@ export const methodIntro =
   'Procesos de reclutamiento ágiles, efectivos y modernos: evaluación estratégica y tiempos de respuesta que optimizan los recursos y los resultados de tu empresa.';
 
 /** Textos para candidatos (basados en el sitio anterior). */
+/** Misión y visión (texto aprobado por Triángulo, diciembre de 2026) — se muestran en /nosotros */
+export const missionVision = {
+  mission:
+    'Conectar a las empresas con el talento que necesitan y a las personas con oportunidades laborales acordes a su perfil. Acompañamos a ambas partes durante el proceso de selección, entendiendo las necesidades de cada empresa y valorando la experiencia, las habilidades y las aspiraciones de cada candidato. Buscamos que cada contratación fortalezca al equipo y represente una oportunidad de crecimiento profesional para la persona seleccionada.',
+  vision:
+    'Ser una agencia de reclutamiento referente en Guatemala, reconocida por la calidad de sus procesos, la confianza de sus clientes y su contribución al crecimiento de las empresas y al desarrollo profesional de las personas.',
+};
+
 export const candidates = {
   lead: 'Explora nuestras vacantes disponibles y encuentra oportunidades laborales que se adapten a tu experiencia, habilidades y objetivos profesionales.',
   values:
